@@ -5,7 +5,7 @@
 import { expect, test } from "@playwright/test";
 import { E2E_BASE_URL } from "../playwright.config";
 import { seedProducts as staticCatalogue } from "../scripts/db/seed-data/products";
-import { createUser, signIn, sql, uniqueEmail } from "./helpers";
+import { ADMIN_APP, createUser, signIn, sql, uniqueEmail } from "./helpers";
 
 test.describe("1.1 database & catalogue", () => {
   test("every storefront product is in the DB with a division and budget band", async () => {
@@ -92,9 +92,11 @@ test.describe("1.2 authentication & roles", () => {
     await expect(page.getByTestId("form-error")).toContainText("Too many codes");
   });
 
-  test("staff land on /admin and see the DB catalogue by division", async ({ page }) => {
-    await signIn(page, "admin@hspmart.test");
-    await expect(page).toHaveURL(/\/admin$/);
+  test("staff land in the admin app and see the DB catalogue by division", async ({ page }) => {
+    const staff = uniqueEmail("staff-admin"); // fresh account: shared ones are OTP rate limited across runs
+    await createUser(staff, "hsp_admin");
+    await signIn(page, staff); // the store's /admin forwards staff to the admin app
+    await expect(page).toHaveURL(`${ADMIN_APP}/`);
     await expect(page.getByTestId("portal-role")).toHaveText("hsp_admin");
     await expect(page.getByTestId("stat-products")).toHaveText(String(staticCatalogue.length));
     await expect(page.getByTestId("stat-division-corporate")).toBeVisible();
@@ -146,12 +148,15 @@ test.describe("1.2 authentication & roles", () => {
 
 test.describe("1.2 sessions", () => {
   test("sign out revokes the session server-side; a replayed cookie is useless", async ({ page, context }) => {
-    await signIn(page, "finance@hspmart.test");
-    await expect(page).toHaveURL(/\/admin$/);
+    const finance = uniqueEmail("staff-finance");
+    await createUser(finance, "hsp_finance");
+    await signIn(page, finance);
+    await expect(page).toHaveURL(`${ADMIN_APP}/`);
     const cookie = (await context.cookies()).find((c) => c.name === "hsp_session")!;
 
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page).toHaveURL(`${E2E_BASE_URL}/`);
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Sign out" }).click()]);
+    await expect(page).toHaveURL(`${ADMIN_APP}/`);
+    await expect(page.getByLabel("Email or mobile")).toBeVisible();
 
     await context.addCookies([cookie]);
     await page.goto("/admin");
@@ -159,7 +164,9 @@ test.describe("1.2 sessions", () => {
   });
 
   test("a tampered session cookie is rejected", async ({ page, context }) => {
-    await signIn(page, "procurement@hspmart.test");
+    const procurement = uniqueEmail("staff-procurement");
+    await createUser(procurement, "hsp_procurement");
+    await signIn(page, procurement);
     const cookie = (await context.cookies()).find((c) => c.name === "hsp_session")!;
     const [h, p, s] = cookie.value.split(".");
     const claims = JSON.parse(Buffer.from(p, "base64url").toString());
@@ -183,7 +190,9 @@ test.describe("1.3 audit log", () => {
     expect(actions.map((a) => a.action)).toEqual(["user.signup", "auth.login"]);
 
     await page.context().clearCookies();
-    await signIn(page, "admin@hspmart.test");
+    const viewer = uniqueEmail("staff-auditor");
+    await createUser(viewer, "hsp_admin");
+    await signIn(page, viewer);
     await expect(page.getByTestId("audit-table")).toContainText("auth.login");
     await expect(page.getByTestId("audit-table")).toContainText("user.signup");
   });

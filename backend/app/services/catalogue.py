@@ -53,7 +53,7 @@ def site_data(conn: Connection) -> dict:
     """Everything the storefront renders, with a version that changes on any edit."""
     content = get_content(conn)
     names = {c["slug"]: c["name"] for c in (content.get("categories") or [])}
-    rows = all_(conn, "select * from products order by sort_order, name")
+    rows = [_public(r) for r in all_(conn, "select * from products order by sort_order, name")]
     marker = one(conn, """select greatest((select max(updated_at) from products), (select max(updated_at) from site_content))::text as v,
                                  (select count(*) from products)::text as n""")
     version = hashlib.sha1(f"{marker['v']}|{marker['n']}".encode()).hexdigest()[:16]
@@ -83,8 +83,14 @@ def list_products(conn: Connection, q: str = "", category: str = "", status: str
     return {"items": rows, "total": total}
 
 
+def _public(row):
+    """Product row without the search embedding (internal, large)."""
+    return {k: v for k, v in dict(row).items() if k != "embedding"} if row else row
+
+
 def get_product(conn: Connection, product_id: str):
-    return one(conn, "select * from products where id = :id", id=product_id) or fail("Product not found.")
+    row = one(conn, "select * from products where id = :id", id=product_id) or fail("Product not found.")
+    return _public(row)
 
 
 SLUG_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -219,12 +225,12 @@ def save_product(conn: Connection, actor, data: dict, product_id: str | None = N
             fields["budget_band"] = _budget_band(fields["price_paise"])
         sets = ", ".join(f"{k} = cast(:{k} as json)" if k == "content" else f"{k} = :{k}" for k in fields)
         params = {k: (json.dumps(v) if k == "content" else v) for k, v in fields.items()}
-        row = one(conn, f"update products set {sets}, updated_at = now() where id = :pid returning *", pid=product_id, **params)
+        row = one(conn, f"update products set {sets}, embedding = null, updated_at = now() where id = :pid returning *", pid=product_id, **params)
         changed = {k: v for k, v in fields.items() if k != "content" and before.get(k) != v}
         audit(conn, actor, "product.update", "product", product_id, {k: before.get(k) for k in changed},
               {**changed, **({"content": "updated"} if "content" in fields and before["content"] != fields["content"] else {})})
     request_storefront_refresh(conn)
-    return row
+    return _public(row)
 
 
 # ── Admin: site content ──
@@ -341,16 +347,17 @@ def _post_refresh():
         return
     try:
         httpx.post(s.next_revalidate_url, headers={"x-revalidate-secret": s.revalidate_secret}, timeout=5)
-    except Exception:
-        pass  # best effort: the storefront also refreshes on its own every 5 minutes
+    except Exception:  # noqa: BLE001 — best effort: the storefront also refreshes on its own every 5 minutes
+        pass
 
 
 def request_storefront_refresh(conn: Connection):
-    """Commit the edit, then tell Next.js to drop its cached catalogue/content before returning.
+    """After the transaction commits, tell Next.js to drop its cached catalogue/content.
 
-    FastAPI sends a response before the `get_conn` teardown commits, so committing here (and
-    calling the storefront synchronously) is what makes an admin edit visible on the very next
-    storefront request rather than racing the webhook.
+    Runs synchronously inside the commit, which happens before the response is sent (get_conn uses
+    scope="function"), so an admin edit is visible on the very next storefront request. A background
+    thread here would race that request.
     """
-    conn.commit()
-    _post_refresh()
+    from sqlalchemy import event
+
+    event.listen(conn, "commit", lambda _conn: _post_refresh(), once=True)

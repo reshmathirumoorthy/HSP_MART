@@ -10,6 +10,8 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql://localhost:5432/hsp_giftos"
     session_secret: str = ""
+    # e.g. ".hspmart.com" so one sign-in covers hspmart.com and admin.hspmart.com; empty = current host only.
+    session_cookie_domain: str = ""
     auth_dev_otp: str = ""
     environment: str = "development"
     cors_origins: str = "http://localhost:5173"
@@ -31,7 +33,15 @@ class Settings(BaseSettings):
     hsp_gst_state: str = ""
     tally_sales_ledger: str = "Sales - Gifting"
     tally_freight_ledger: str = "Freight Recovered"
+    tally_advance_ledger: str = "Customer Advances"
+    tally_bank_ledger: str = "Razorpay Clearing"
     anthropic_api_key: str = ""
+    voyage_api_key: str = ""
+    embedding_model: str = "voyage-3.5"
+    shiprocket_email: str = ""
+    shiprocket_password: str = ""
+    shiprocket_pickup_location: str = "Primary"
+    sim_delivery_days: int = 2
     ai_model: str = "claude-opus-5-5"
     site_url: str = "https://hspmart.com"
     next_revalidate_url: str = ""

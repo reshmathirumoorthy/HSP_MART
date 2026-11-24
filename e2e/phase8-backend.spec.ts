@@ -102,17 +102,18 @@ test.describe("8.3 the React admin portal runs on the API", () => {
   test("staff sign in, see orders and run a fulfilment step with business-rule errors shown", async ({ browser }) => {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
-    await sql`delete from otp_codes where identifier = ${"admin@hspmart.test"}`;
-    await adminSignIn(page, `${ADMIN_APP}/suppliers`, "admin@hspmart.test");
+    const staff = uniqueEmail("spa-admin"); // fresh account: shared ones are OTP rate limited across runs
+    await createUser(staff, "hsp_admin");
+    await adminSignIn(page, `${ADMIN_APP}/suppliers`, staff);
 
     const name = `SPA Supplier ${Date.now().toString(36)}`;
-    await page.getByLabel("name", { exact: true }).fill(name);
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByLabel("Supplier name").fill(name);
+    await page.getByRole("button", { name: "Add (pending approval)" }).click();
     const card = page.getByTestId(`supplier-${name}`);
     await card.getByRole("button", { name: "Approve" }).click();
     await expect(card.getByText("approved", { exact: true })).toBeVisible();
-    await card.getByLabel("SKU").fill("NOT-A-SKU");
-    await card.getByLabel("Cost (₹)").fill("100");
+    await card.getByLabel("Rate SKU").fill("NOT-A-SKU");
+    await card.getByLabel("Rate cost").fill("100");
     await card.getByRole("button", { name: "Save rate" }).click();
     await expect(card.getByRole("alert")).toContainText("Unknown SKU");
 

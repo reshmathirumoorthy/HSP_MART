@@ -18,6 +18,10 @@ import Assistant from "./pages/Assistant";
 import Insights from "./pages/Insights";
 import Programmes from "./pages/Programmes";
 import Enquiries from "./pages/Enquiries";
+import Grievances from "./pages/Grievances";
+import Plan from "./pages/Plan";
+import Imports from "./pages/Imports";
+import Users from "./pages/Users";
 import Products from "./pages/Products";
 import ProductEdit from "./pages/ProductEdit";
 import Content from "./pages/Content";
@@ -31,6 +35,7 @@ const NAV = [
   ["/", "Overview"],
   ["/orders", "Orders"],
   ["/enquiries", "Enquiries"],
+  ["/complaints", "Complaints"],
   ["/products", "Products"],
   ["/content", "Site content"],
   ["/quotes", "Quotes"],
@@ -39,7 +44,10 @@ const NAV = [
   ["/partners", "Partners"],
   ["/payouts", "Payouts"],
   ["/insights", "Insights"],
+  ["/plan", "Plan & readiness"],
+  ["/imports", "Data imports"],
   ["/programmes", "Programmes"],
+  ["/users", "Staff & roles"],
 ] as const;
 
 function Shell() {
@@ -58,14 +66,15 @@ function Shell() {
       <aside className="border-b border-line bg-white p-4 md:border-b-0 md:border-r">
         <p className="mb-4 font-semibold text-brand">HSP Admin</p>
         <nav className="flex flex-wrap gap-1 md:flex-col">
-          {NAV.map(([to, label]) => (
+          {NAV.filter(([to]) => to !== "/users" || me.data.role === "hsp_admin").map(([to, label]) => (
             <NavLink key={to} to={to} end={to === "/"}
               className={({ isActive }) => `rounded px-2 py-1 text-sm ${isActive ? "bg-stone-100 font-medium" : "text-muted hover:text-ink"}`}>
               {label}
             </NavLink>
           ))}
         </nav>
-        <p className="mt-6 truncate text-xs text-muted">{me.data.email ?? me.data.role}</p>
+        <p className="mt-6 truncate text-xs text-muted">{me.data.email ?? me.data.name}</p>
+        <p className="text-xs text-muted" data-testid="portal-role">{me.data.role}</p>
         <button onClick={logout} className="text-xs underline">Sign out</button>
       </aside>
       <main className="min-w-0 p-4 md:p-8">
@@ -74,6 +83,10 @@ function Shell() {
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:number" element={<OrderDetail role={me.data.role} />} />
           <Route path="/enquiries" element={<Enquiries role={me.data.role} />} />
+          <Route path="/users" element={me.data.role === "hsp_admin" ? <Users userId={me.data.id} /> : <p className="text-sm">Only admins can manage staff.</p>} />
+          <Route path="/plan" element={<Plan role={me.data.role} />} />
+          <Route path="/imports" element={<Imports role={me.data.role} />} />
+          <Route path="/complaints" element={<Grievances role={me.data.role} />} />
           <Route path="/products" element={<Products canEdit={["hsp_admin", "hsp_procurement"].includes(me.data.role)} />} />
           <Route path="/products/:id" element={<ProductEdit canEdit={["hsp_admin", "hsp_procurement"].includes(me.data.role)} />} />
           <Route path="/content" element={<Content canEdit={me.data.role === "hsp_admin"} />} />
@@ -81,7 +94,7 @@ function Shell() {
           <Route path="/quotes/:number" element={<QuoteDetail role={me.data.role} userId={me.data.id} />} />
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/suppliers" element={<Suppliers />} />
-          <Route path="/partners" element={<Partners role={me.data.role} />} />
+          <Route path="/partners" element={<Partners role={me.data.role} userId={me.data.id} />} />
           <Route path="/payouts" element={<Payouts role={me.data.role} userId={me.data.id} />} />
           <Route path="/insights" element={<Insights role={me.data.role} />} />
           <Route path="/programmes" element={<Programmes role={me.data.role} />} />
