@@ -7,6 +7,7 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { getT } from "@/lib/i18n/server";
 import { MESSAGES } from "@/lib/i18n/dict";
 import { loadSiteData } from "@/lib/siteData.server";
+import styles from "./login.module.css";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
@@ -22,13 +23,30 @@ export default async function LoginPage({
   const { locale, t } = await getT();
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16" lang={locale}>
-      <div className="mb-6 flex justify-end">
-        <LanguageSwitch locale={locale} back={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} />
+    <main className={styles.page} lang={locale} data-nav-surface="dark">
+      <div className={`shell ${styles.shell}`}>
+        <section className={styles.intro}>
+          <p className={styles.eyebrow}>HSP account</p>
+          <h1 data-testid="login-title" className={styles.title}>{t("login.title")}</h1>
+          <p className={styles.lead}>{t("login.subtitle")}</p>
+          <div className={styles.introRule} />
+          <ul className={styles.introMeta}>
+            <li>Orders &amp; bulk requests</li>
+            <li>Saved addresses &amp; wishlist</li>
+            <li>Partner dashboards</li>
+          </ul>
+        </section>
+
+        <section className={styles.formPanel} aria-label={t("login.title")}>
+          <div className={styles.panelHead}>
+            <p className={styles.panelEyebrow}>Secure sign in</p>
+            <div className={styles.language}>
+              <LanguageSwitch locale={locale} back={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} />
+            </div>
+          </div>
+          <LoginForm next={next} m={MESSAGES[locale]} />
+        </section>
       </div>
-      <h1 data-testid="login-title" className="mb-2 font-serif text-3xl">{t("login.title")}</h1>
-      <p className="mb-8 text-[var(--color-text-secondary)]">{t("login.subtitle")}</p>
-      <LoginForm next={next} m={MESSAGES[locale]} />
     </main>
   );
 }

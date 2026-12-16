@@ -2,10 +2,14 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { HomeHero } from "@/components/home/HomeHero";
 import {
   CloseContact,
+  CollectionDiscovery,
+  FranchiseOpportunity,
   OneHouse,
   OrderTrail,
   ReadyToDispatch,
   SignatureHampers,
+  TrustHighlights,
+  WeddingCelebration,
 } from "@/components/home/HomeSections";
 import { NewArrivals } from "@/components/NewArrivals";
 import { RecentlyViewed } from "@/components/discovery/RecentlyViewed";
@@ -13,9 +17,9 @@ import { organizationJsonLd } from "@/lib/seo";
 import { loadSiteData } from "@/lib/siteData.server";
 
 /**
- * HSP Mart home: a premium corporate gifting house.
- * Emerald hero + occasions, signature hampers, how an order is handled,
- * signature corporate gifts, new arrivals, gifting + office, closing invitation.
+ * HSP Mart home: bespoke luxury gifting house.
+ * Cinematic hero, collection discovery, signature hampers, corporate gifting,
+ * bespoke gifting, wedding/celebration, atelier process, trust, arrivals, franchise, contact.
  */
 export default async function HomePage() {
   await loadSiteData();
@@ -23,11 +27,15 @@ export default async function HomePage() {
     <>
       <JsonLd data={organizationJsonLd()} />
       <HomeHero />
+      <CollectionDiscovery />
       <SignatureHampers />
-      <OrderTrail />
       <ReadyToDispatch />
-      <NewArrivals />
       <OneHouse />
+      <WeddingCelebration />
+      <OrderTrail />
+      <TrustHighlights />
+      <NewArrivals />
+      <FranchiseOpportunity />
       <RecentlyViewed title="Recently viewed" />
       <CloseContact />
     </>

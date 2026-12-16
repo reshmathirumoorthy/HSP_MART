@@ -25,7 +25,7 @@ type Opts = { dates?: boolean };
 
 async function call<T>(method: string, path: string, body?: unknown, opts: Opts = {}): Promise<T> {
   const jar = await cookies();
-  const headers: Record<string, string> = { cookie: jar.toString(), accept: "application/json" };
+  const headers: Record<string, string> = { cookie: jar.toString(), accept: "application/json", "x-hsp-client": "storefront" };
   let payload: BodyInit | undefined;
   if (body instanceof FormData) payload = body;
   else if (body !== undefined) {

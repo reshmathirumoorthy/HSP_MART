@@ -6,6 +6,7 @@ import { AccountNav } from "@/components/account/AccountNav";
 import { ProfileAvatar } from "@/components/account/ProfileAvatar";
 import { PhotoPreviewModal } from "@/components/account/PhotoPreviewModal";
 import { useAvatarUpload } from "@/hooks/useAvatarUpload";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./account.module.css";
 
 type Props = {
@@ -57,59 +58,48 @@ export function AccountShell({
   const name = profile.fullName;
 
   return (
-    <div className={styles.page} data-nav-surface="light">
-      <div className={`shell ${styles.shell}`}>
-        <header className={styles.profileHeader}>
-          <div className={styles.profileMain}>
-            <div className={styles.avatarBlock}>
-              <span className={styles.avatarRing}>
-                <ProfileAvatar size="xl" />
-              </span>
-              <span
-                className={styles.avatarStatus}
-                title="Active account"
-                aria-hidden="true"
-              />
-            </div>
-
-            <div className={styles.profileIdentity}>
-              <p className={styles.profileOverline}>
-                <span className={styles.demoChip}>HSP account</span>
-              </p>
-              <h1 className={styles.profileName}>{name}</h1>
-              <ul className={styles.profileContact}>
-                <li>
-                  <MailIcon />
-                  <span>{profile.email || "Email not added"}</span>
-                </li>
-                <li>
-                  <PhoneIcon />
-                  <span>{profile.phone || "Phone not added"}</span>
-                </li>
-              </ul>
-              <p className={styles.statusPill}>
-                <span className={styles.statusPillDot} aria-hidden="true" />
-                Active account
-              </p>
-            </div>
+    <div className={styles.page} data-nav-surface="dark" data-account-surface="dark">
+      <PageHero
+        eyebrow="HSP account"
+        title={name}
+        lead={
+          <div className={styles.profileContact}>
+            <span>
+              <MailIcon />
+              <span>{profile.email || "Email not added"}</span>
+            </span>
+            <span>
+              <PhoneIcon />
+              <span>{profile.phone || "Phone not added"}</span>
+            </span>
           </div>
-
-          <div className={styles.profileActions}>
-            <Link href="/account/profile" className="btn btn--dark">
-              Edit Profile
+        }
+        meta={
+          <>
+            <span className={styles.statusPill}>
+              <span className={styles.statusPillDot} aria-hidden="true" />
+              Active account
+            </span>
+            <span className={styles.demoChip}>Member profile</span>
+          </>
+        }
+        actions={
+          <>
+            <Link href="/account/profile" className={styles.heroPrimary}>
+              Edit profile
             </Link>
             <div className={styles.photoActions}>
               <button
                 type="button"
-                className="btn btn--outline"
+                className={styles.heroSecondary}
                 onClick={openPicker}
                 disabled={!hydrated || photoBusy}
               >
                 {photoBusy
                   ? "Processing…"
                   : hasAvatar
-                    ? "Change Photo"
-                    : "Upload Photo"}
+                    ? "Change photo"
+                    : "Upload photo"}
               </button>
               {hasAvatar ? (
                 <button
@@ -129,26 +119,51 @@ export function AccountShell({
               hidden
               onChange={(event) => handleFile(event.target.files?.[0])}
             />
-            {photoError ? (
-              <p className={styles.photoFeedbackError} role="alert">
-                {photoError}
-              </p>
-            ) : null}
-            {photoNotice ? (
-              <p className={styles.photoFeedbackOk} role="status">
-                <span>{photoNotice}</span>
-                <button
-                  type="button"
-                  className={styles.photoFeedbackDismiss}
-                  onClick={dismissNotice}
-                  aria-label="Dismiss message"
-                >
-                  ×
-                </button>
-              </p>
-            ) : null}
+          </>
+        }
+        aside={
+          <div className={styles.profileCard}>
+            <p className={styles.profileOverline}>Your account</p>
+            <div className={styles.profileMain}>
+              <div className={styles.avatarBlock}>
+                <span className={styles.avatarRing}>
+                  <ProfileAvatar size="xl" />
+                </span>
+                <span
+                  className={styles.avatarStatus}
+                  title="Active account"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className={styles.profileIdentity}>
+                <p className={styles.profileName}>{name}</p>
+                <p className={styles.profileAsidesub}>Orders, quotes &amp; saved details in one place.</p>
+              </div>
+            </div>
           </div>
-        </header>
+        }
+        compact
+      />
+
+      <div className={`shell ${styles.shell}`}>
+        {photoError ? (
+          <p className={styles.photoFeedbackError} role="alert">
+            {photoError}
+          </p>
+        ) : null}
+        {photoNotice ? (
+          <p className={styles.photoFeedbackOk} role="status">
+            <span>{photoNotice}</span>
+            <button
+              type="button"
+              className={styles.photoFeedbackDismiss}
+              onClick={dismissNotice}
+              aria-label="Dismiss message"
+            >
+              ×
+            </button>
+          </p>
+        ) : null}
 
         {title || description ? (
           <div className={styles.pageIntro}>

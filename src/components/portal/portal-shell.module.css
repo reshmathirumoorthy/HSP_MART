@@ -1,0 +1,265 @@
+/* =============================================================================
+   HSP Mart — Partner & Franchise Portal Shell (Luxury Espresso & Champagne)
+   Scoped strictly to portal routes via [data-portal-surface="dark"].
+   ============================================================================= */
+
+:global(body:has([data-portal-surface="dark"])),
+:global(body:has([data-portal-surface="dark"]) #main-content) {
+  background: var(--lux-espresso);
+}
+
+.root {
+  min-height: 75vh;
+  background: var(--lux-espresso);
+  color: #F7F2E9;
+  color-scheme: dark;
+
+  /* Dark-surface local token overrides so child portal pages inherit luxury contrast */
+  --color-cream: #160D08;
+  --color-ivory: #241811;
+  --color-ivory-deep: #2B1C15;
+  --color-white: #1E1712;
+  --color-surface: #1E1712;
+  --color-text: #F7F2E9;
+  --color-text-secondary: #D4C6B4;
+  --color-text-muted: #B6A692;
+  --color-border: rgba(216, 184, 121, 0.22);
+  --color-border-strong: rgba(216, 184, 121, 0.44);
+  --border-soft: rgba(216, 184, 121, 0.14);
+  --gold: #D8B879;
+  --lux-champagne: #D8B879;
+
+  /* Scoped portal surface tokens consumed by portal-ui.module.css */
+  --portal-surface: linear-gradient(180deg, #211711 0%, #1B120C 100%);
+  --portal-surface-solid: #1E1712;
+  --portal-surface-alt: #2B1C15;
+  --portal-input-bg: #120B07;
+  --portal-text: #F7F2E9;
+  --portal-text-secondary: #D4C6B4;
+  --portal-text-muted: #B6A692;
+  --portal-border: rgba(216, 184, 121, 0.24);
+  --portal-border-strong: rgba(216, 184, 121, 0.48);
+  --portal-divider: rgba(216, 184, 121, 0.14);
+  --portal-gold: #D8B879;
+}
+
+.user {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: #F7F2E9;
+}
+
+.rolePill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border: 1px solid rgba(216, 184, 121, 0.42);
+  border-radius: 3px;
+  background: rgba(216, 184, 121, 0.12);
+  color: #D8B879;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.signOut {
+  border: 1px solid rgba(216, 184, 121, 0.46);
+  border-radius: 4px;
+  background: rgba(22, 13, 8, 0.65);
+  padding: 0.62rem 1.15rem;
+  color: #F7F2E9;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.signOut:hover {
+  border-color: #D8B879;
+  background: #D8B879;
+  color: #160D08;
+}
+
+.actions :global([aria-label="Language"] button) {
+  border-color: rgba(216, 184, 121, 0.42) !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: #D4C6B4 !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+}
+
+.actions :global([aria-label="Language"] button[aria-pressed="true"]) {
+  border-color: #D8B879 !important;
+  background: #D8B879 !important;
+  color: #160D08 !important;
+}
+
+.body {
+  width: min(100% - 3rem, var(--max-width));
+  margin-inline: auto;
+  padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(3.5rem, 6vw, 5.5rem);
+  display: grid;
+  gap: clamp(1.5rem, 2.8vw, 2.25rem);
+}
+
+/* Luxury horizontal navigation strip */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  border-radius: 6px;
+  border: 1px solid rgba(216, 184, 121, 0.24);
+  background: linear-gradient(180deg, #21160F 0%, #1A110C 100%);
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.72);
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.35rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.45rem 0.9rem;
+  color: #CFC1AE;
+  font-family: var(--font-sans);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.navLink:hover {
+  border-color: rgba(216, 184, 121, 0.36);
+  background: rgba(216, 184, 121, 0.08);
+  color: #F7F2E9;
+}
+
+.navLinkActive {
+  border-color: rgba(216, 184, 121, 0.7);
+  background: linear-gradient(180deg, rgba(216, 184, 121, 0.22) 0%, rgba(185, 147, 82, 0.14) 100%);
+  color: #F7F2E9;
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 #D8B879;
+}
+
+.navLink:focus-visible,
+.signOut:focus-visible {
+  outline: 2px solid #D8B879;
+  outline-offset: 2px;
+}
+
+.content {
+  min-width: 0;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.content > p {
+  max-width: 68ch;
+  margin: 0;
+  color: #D4C6B4;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.content > ul,
+.content > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.content a {
+  color: #D8B879;
+  transition: color 160ms ease;
+}
+
+.content a:hover {
+  color: #F7F2E9;
+}
+
+.content code {
+  padding: 0.14rem 0.4rem;
+  border-radius: 3px;
+  border: 1px solid rgba(216, 184, 121, 0.24);
+  background: #120B07;
+  color: #E6C88C;
+  font-size: 0.82em;
+}
+
+/* Dark luxury KPI statistic card */
+.stat {
+  min-width: 0;
+  border: 1px solid rgba(216, 184, 121, 0.24);
+  border-top: 2px solid #D8B879;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #211711 0%, #1A110C 100%);
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 18px 38px -28px rgba(0, 0, 0, 0.72);
+  transition: border-color 180ms ease;
+}
+
+.stat:hover {
+  border-color: rgba(216, 184, 121, 0.44);
+}
+
+.statLabel {
+  margin: 0;
+  color: #D8B879;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.statValue {
+  margin: 0.55rem 0 0;
+  color: #F7F2E9;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statHint {
+  margin: 0.4rem 0 0;
+  color: #B6A692;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .body {
+    width: min(100% - 1.5rem, var(--max-width));
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

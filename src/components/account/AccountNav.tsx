@@ -1,9 +1,25 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { logoutAction } from "@/app/login/actions";
+import { resetSessionCache } from "@/hooks/useAccountSession";
 import styles from "./account.module.css";
+
+type PartnerInfo = {
+  type: "associate" | "franchise" | "enterprise_partner" | "reseller";
+  status: string;
+  kycVerifiedAt?: string | null;
+  rejectionReason?: string | null;
+};
+
+type NavLink = {
+  href: string;
+  label: string;
+  icon: ReactNode;
+  exact?: boolean;
+};
 
 function Icon({ children }: { children: ReactNode }) {
   return (
@@ -24,7 +40,7 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
-const links = [
+const baseLinks: NavLink[] = [
   {
     href: "/account",
     label: "Overview",
@@ -97,6 +113,41 @@ const links = [
     ),
   },
 ];
+
+function franchisePartnerLink(partner: PartnerInfo | null): NavLink | null {
+  if (!partner || partner.type !== "franchise") return null;
+  if (partner.status === "active") {
+    return {
+      href: "/franchise/dashboard",
+      label: "Franchise Dashboard",
+      icon: (
+        <Icon>
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.8V20h14V9.8" />
+          <path d="M9 20v-5h6v5" />
+        </Icon>
+      ),
+    };
+  }
+  const status =
+    partner.status === "rejected"
+      ? "Rejected"
+      : partner.status === "suspended"
+        ? "Suspended"
+        : partner.status === "terminated"
+          ? "Terminated"
+          : "Application pending";
+  return {
+    href: "/join",
+    label: `Franchise Application (${status})`,
+    icon: (
+      <Icon>
+        <path d="M4 6h16v12H4z" />
+        <path d="M8 10h8M8 14h5" />
+      </Icon>
+    ),
+  };
+}
 
 function isActive(pathname: string, href: string, exact?: boolean) {
   if (exact) return pathname === href;
@@ -171,6 +222,23 @@ export function AccountNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [partner, setPartner] = useState<PartnerInfo | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/partner/me", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (live) setPartner((data?.partner as PartnerInfo | null) ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const partnerLink = franchisePartnerLink(partner);
+  const links = partnerLink ? [...baseLinks, partnerLink] : baseLinks;
 
   const activeHref =
     links.find((link) => isActive(pathname, link.href, link.exact))?.href ??
@@ -178,7 +246,9 @@ export function AccountNav() {
 
   const confirm = () => {
     setConfirmLogout(false);
-    router.push("/");
+    // Sign-out revokes the backend session and deletes the cookie; the cached user must go too.
+    resetSessionCache();
+    startTransition(logoutAction);
   };
 
   return (
@@ -214,7 +284,7 @@ export function AccountNav() {
           {links.map((link) => {
             const active = isActive(pathname, link.href, link.exact);
             return (
-              <li key={link.href}>
+              <li key={link.href + link.label}>
                 <Link
                   href={link.href}
                   className={`${styles.navLink} ${active ? styles.navLinkActive : ""}`}

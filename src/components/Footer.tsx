@@ -46,6 +46,15 @@ export function Footer() {
         </div>
 
         <div>
+          <h3 className={styles.colTitle}>Partnerships</h3>
+          <ul className={styles.list}>
+            <li>
+              <Link href="/join">Become a Franchise Partner</Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
           <h3 className={styles.colTitle}>Contact</h3>
           <p className={styles.address}>{company.contact.registeredOffice}</p>
           <p className={styles.store}>

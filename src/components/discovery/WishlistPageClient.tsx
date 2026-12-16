@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { RecentlyViewed } from "@/components/discovery/RecentlyViewed";
 import { WishlistProductCard } from "@/components/discovery/WishlistProductCard";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./wishlist.module.css";
 
 const UNDO_MS = 5000;
@@ -121,30 +122,32 @@ export function WishlistPageClient() {
 
   return (
     <>
-      <div className={styles.page} data-nav-surface="light">
-        <div className={`shell ${styles.container}`}>
-          <header className={styles.hero}>
-            <div className={styles.heroText}>
-              <p className={styles.eyebrow}>Wishlist</p>
-              <h1 className={styles.title}>Your Wishlist</h1>
-              {hydrated ? (
-                <p className={styles.countPill}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="13"
-                    height="13"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 20.5s-7.4-4.6-7.4-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.4 2.8c0 5.5-7.4 10.1-7.4 10.1Z" />
-                  </svg>
-                  {countLabel}
-                </p>
-              ) : null}
-              <p className={styles.description}>
-                Your favourite finds, all in one place.
-              </p>
-            </div>
+      <div
+        className={styles.page}
+        data-nav-surface="dark"
+        data-wishlist-surface="dark"
+      >
+        <PageHero
+          eyebrow="Wishlist"
+          title="Your Wishlist"
+          lead="Your favourite finds, all in one place."
+          meta={
+            hydrated ? (
+              <span className={styles.countPill}>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="13"
+                  height="13"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20.5s-7.4-4.6-7.4-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.4 2.8c0 5.5-7.4 10.1-7.4 10.1Z" />
+                </svg>
+                {countLabel}
+              </span>
+            ) : null
+          }
+          actions={
             <Link href="/products" className={styles.continueLink}>
               Continue shopping
               <svg
@@ -162,9 +165,23 @@ export function WishlistPageClient() {
                 <path d="m13 6 6 6-6 6" />
               </svg>
             </Link>
-          </header>
+          }
+          compact
+        />
+        <div className={`shell ${styles.container}`}>
 
-          {!hydrated ? null : products.length === 0 ? (
+          {!hydrated ? (
+            <div
+              className={styles.skeletonGrid}
+              aria-busy="true"
+              aria-label="Loading saved products"
+            >
+              <div className={styles.skeletonCard} />
+              <div className={styles.skeletonCard} />
+              <div className={styles.skeletonCard} />
+              <div className={styles.skeletonCard} />
+            </div>
+          ) : products.length === 0 ? (
             <section className={styles.emptyWrap} aria-labelledby="wishlist-empty-title">
               <div className={styles.emptyInner}>
                 <span className={styles.emptyIcon} aria-hidden="true">
@@ -343,7 +360,9 @@ export function WishlistPageClient() {
           )}
         </div>
       </div>
-      <RecentlyViewed title="Recently viewed" excludeProductIds={ids} />
+      <div className={styles.recentWrap} data-wishlist-surface="dark">
+        <RecentlyViewed title="Recently viewed" excludeProductIds={ids} />
+      </div>
     </>
   );
 }

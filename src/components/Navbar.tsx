@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
@@ -9,6 +8,7 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useNotifications } from "@/context/NotificationContext";
 import { useRfp } from "@/context/RfpContext";
 import { useQuoteSheet } from "@/context/QuoteSheetContext";
+import { useAccountSession } from "@/hooks/useAccountSession";
 import { FileText } from "lucide-react";
 import { SearchOverlay } from "@/components/search/SearchOverlay";
 import { NotificationPanel } from "@/components/notifications/NotificationPanel";
@@ -17,6 +17,8 @@ import { productCategories } from "@/data/categories";
 import { company, navigation } from "@/lib/siteData";
 import { trapTabKey } from "@/lib/focusTrap";
 import styles from "./Navbar.module.css";
+
+const FRANCHISE_OPPORTUNITY_LINK = { href: "/join", label: "Franchise Opportunities" };
 
 /** Menu links come from Site content → navigation and the category list (admin app). */
 function menuLinks() {
@@ -30,7 +32,9 @@ function menuLinks() {
     ...categoryLinks.filter((link) => link.slug !== "gifts"),
     ...(navigation.shopExtras ?? []),
   ];
-  return { categoryLinks, giftingLinks, shopLinks, exploreLinks: navigation.explore ?? [] };
+  const exploreLinks = [...(navigation.explore ?? [])];
+  if (!exploreLinks.some((link) => link.href === "/join")) exploreLinks.push(FRANCHISE_OPPORTUNITY_LINK);
+  return { categoryLinks, giftingLinks, shopLinks, exploreLinks };
 }
 
 const accountLinks = [
@@ -49,6 +53,32 @@ export function Navbar() {
   const quoteSheet = useQuoteSheet();
   const { count: wishlistCount, hydrated: wishlistHydrated } = useWishlist();
   const { unreadCount, hydrated: notificationsHydrated } = useNotifications();
+  const { user: sessionUser } = useAccountSession();
+  const [franchiseApproved, setFranchiseApproved] = useState(false);
+  useEffect(() => {
+    if (sessionUser?.role !== "franchise") {
+      setFranchiseApproved(false);
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/partner/me", { credentials: "include", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        const p = data?.partner;
+        setFranchiseApproved(p?.type === "franchise" && p?.status === "active");
+      })
+      .catch(() => {
+        if (!cancelled) setFranchiseApproved(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionUser?.role, sessionUser?.id]);
+  const franchiseDashboardLink =
+    sessionUser?.role === "franchise" && franchiseApproved
+      ? { href: "/franchise/dashboard", label: "Franchise Dashboard" }
+      : null;
   const { items: rfpItems, openRfp, toggleRfp } = useRfp();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -173,14 +203,6 @@ export function Navbar() {
             aria-label="HSP Mart home"
             onClick={() => setOpen(false)}
           >
-            <Image
-              src="/images/hsp-mart-logo.png"
-              alt=""
-              width={32}
-              height={27}
-              className={styles.logo}
-              priority
-            />
             <span className={styles.wordmark}>{company.companyName}</span>
           </Link>
 
@@ -200,6 +222,13 @@ export function Navbar() {
                 </Link>
               ),
             )}
+            <Link
+              href={FRANCHISE_OPPORTUNITY_LINK.href}
+              className={`${styles.navLink} ${pathname === "/join" ? styles.navLinkActive : ""}`}
+              onClick={() => setOpen(false)}
+            >
+              {FRANCHISE_OPPORTUNITY_LINK.label}
+            </Link>
           </nav>
 
           <form className={styles.search} onSubmit={submitSearch} role="search">
@@ -359,13 +388,6 @@ export function Navbar() {
             aria-label="HSP Mart home"
             onClick={() => setOpen(false)}
           >
-            <Image
-              src="/images/hsp-mart-logo.png"
-              alt=""
-              width={32}
-              height={27}
-              className={styles.logo}
-            />
             <span className={styles.wordmark}>{company.companyName}</span>
           </Link>
           <button
@@ -430,6 +452,18 @@ export function Navbar() {
                   </Link>
                 </li>
               ))}
+              {franchiseDashboardLink ? (
+                <li>
+                  <Link
+                    href={franchiseDashboardLink.href}
+                    className={styles.mobileLink}
+                    tabIndex={open ? 0 : -1}
+                    onClick={() => setOpen(false)}
+                  >
+                    {franchiseDashboardLink.label}
+                  </Link>
+                </li>
+              ) : null}
               <li>
                 <button
                   type="button"

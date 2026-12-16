@@ -6,10 +6,13 @@ so "something for a tea lover" finds infusers and mugs even without shared words
 embedded — never customer data.
 """
 import json
+import logging
 import httpx
 from sqlalchemy import Connection
 from ..config import settings
 from ..db import all_, one, run
+
+log = logging.getLogger("hsp.search")
 
 DOC = """concat_ws(' ', name, division::text, category_slug, subcategory, content->>'shortDescription',
                     content->>'description', content->>'tags')"""
@@ -52,16 +55,28 @@ def refresh_embeddings(conn: Connection, limit: int = 512) -> int:
     return done
 
 
+def _trigram_available(conn: Connection) -> bool:
+    row = one(conn, "select to_regprocedure('word_similarity(text,text)') is not null as ok")
+    return bool(row and row["ok"])
+
+
 def relevance(conn: Connection, query: str, ids: list[str]) -> dict[str, float]:
     """Score 0..1 per candidate product id for a free-text query."""
     q = (query or "").strip()
     if not q or not ids:
         return {}
-    rows = all_(conn, f"""select id,
-                                 ts_rank(to_tsvector('simple', {DOC}), websearch_to_tsquery('simple', :q)) as fts,
-                                 word_similarity(lower(:q), lower(name)) as trgm
-                          from products where id = any(:ids)""", q=q, ids=ids)
-    scores = {r["id"]: min(1.0, float(r["fts"]) * 5) * 0.6 + float(r["trgm"]) * 0.4 for r in rows}
+    if _trigram_available(conn):
+        rows = all_(conn, f"""select id,
+                                     ts_rank(to_tsvector('simple', {DOC}), websearch_to_tsquery('simple', :q)) as fts,
+                                     word_similarity(lower(:q), lower(name)) as trgm
+                              from products where id = any(:ids)""", q=q, ids=ids)
+        scores = {r["id"]: min(1.0, float(r["fts"]) * 5) * 0.6 + float(r["trgm"]) * 0.4 for r in rows}
+    else:
+        log.warning("pg_trgm unavailable; falling back to full-text search")
+        rows = all_(conn, f"""select id,
+                                     ts_rank(to_tsvector('simple', {DOC}), websearch_to_tsquery('simple', :q)) as fts
+                              from products where id = any(:ids)""", q=q, ids=ids)
+        scores = {r["id"]: min(1.0, float(r["fts"]) * 5) for r in rows}
     vec = _embed([q], "query") if semantic_enabled() else None
     if vec:
         sem = all_(conn, """select id, 1 - (embedding <=> cast(:v as vector)) as sim from products

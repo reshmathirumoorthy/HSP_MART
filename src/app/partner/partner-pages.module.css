@@ -1,0 +1,432 @@
+/* =============================================================================
+   HSP Mart — Shared Luxury Styles for /partner/* Operational Pages
+   Deep Espresso #160D08 · Chocolate #1E1712 / #2B1C15 · Champagne #D8B879 · Ivory #F7F2E9
+   ============================================================================= */
+
+.stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.summaryStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.25rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid rgba(216, 184, 121, 0.24);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #211711 0%, #1A110C 100%);
+  color: #D4C6B4;
+  font-size: 0.86rem;
+}
+
+.summaryStrip strong {
+  color: #F7F2E9;
+  font-weight: 600;
+}
+
+.statGrid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.statGrid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.statGrid5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  gap: 1.35rem;
+  align-items: start;
+}
+
+.twoColEqual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+  align-items: start;
+}
+
+/* Forms & Fields */
+.formStack {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: #E2D5C2;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.filterGrid5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+  align-items: end;
+}
+
+.filterGrid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  align-items: end;
+}
+
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(216, 184, 121, 0.14);
+}
+
+.filterSearch {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+
+.filterSelect {
+  flex: 0 1 11rem;
+  min-width: 9rem;
+}
+
+.filterActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.clearLink {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.85rem;
+  color: #D8B879;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(216, 184, 121, 0.36);
+  padding-bottom: 0.12rem;
+}
+
+.clearLink:hover {
+  color: #F7F2E9;
+  border-bottom-color: #F7F2E9;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  color: #D8B879;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(216, 184, 121, 0.36);
+  padding-bottom: 0.15rem;
+}
+
+.backLink:hover {
+  color: #F7F2E9;
+  border-bottom-color: #F7F2E9;
+}
+
+/* Luxury Callout / Responsibility / Notice Banner */
+.callout {
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid rgba(216, 184, 121, 0.32);
+  border-left: 3px solid #D8B879;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(185, 147, 82, 0.12) 0%, rgba(22, 13, 8, 0.7) 100%);
+  padding: 1rem 1.2rem;
+  color: #E6DAC8;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.calloutTitle {
+  margin: 0;
+  color: #D8B879;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.calloutWarn {
+  border-color: rgba(232, 166, 98, 0.42);
+  border-left-color: #E8A662;
+  background: rgba(212, 134, 62, 0.12);
+  color: #F5C794;
+}
+
+.calloutGood {
+  border-color: rgba(216, 184, 121, 0.46);
+  border-left-color: #D8B879;
+  background: rgba(185, 147, 82, 0.14);
+  color: #F7F2E9;
+}
+
+.note {
+  margin: 0.9rem 0 0;
+  color: #B6A692;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+/* Luxury Data Tables */
+.tableCard {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid rgba(216, 184, 121, 0.24);
+  border-top: 2px solid #D8B879;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #211711 0%, #1B120C 100%);
+  box-shadow: 0 20px 44px -30px rgba(0, 0, 0, 0.72);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.table thead th {
+  border-bottom: 1px solid rgba(216, 184, 121, 0.26);
+  padding: 0.85rem 0.9rem;
+  color: #D8B879;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid rgba(216, 184, 121, 0.13);
+  transition: background-color 140ms ease;
+}
+
+.table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: rgba(216, 184, 121, 0.05);
+}
+
+.table tbody td {
+  padding: 0.9rem;
+  color: #F4EBDD;
+  vertical-align: middle;
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cellSub {
+  display: block;
+  margin-top: 0.18rem;
+  color: #B6A692;
+  font-size: 0.76rem;
+}
+
+/* Refined List Items (Leads, Complaints, Quotes, Territories, Payouts) */
+.itemList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.itemRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid rgba(216, 184, 121, 0.18);
+  border-radius: 4px;
+  background: #160D08;
+  transition: border-color 160ms ease;
+}
+
+.itemRow:hover {
+  border-color: rgba(216, 184, 121, 0.36);
+}
+
+.itemMain {
+  min-width: 0;
+  display: grid;
+  gap: 0.22rem;
+}
+
+.itemTitle {
+  color: #F7F2E9;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.itemMeta {
+  color: #B6A692;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.itemBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.emptyState {
+  margin: 0;
+  padding: 1.45rem 1.25rem;
+  border: 1px dashed rgba(216, 184, 121, 0.26);
+  border-radius: 4px;
+  background: #160D08;
+  color: #B6A692;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  text-align: center;
+}
+
+/* Commission KPI tile */
+.miniStat {
+  border: 1px solid rgba(216, 184, 121, 0.22);
+  border-top: 2px solid #D8B879;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #211711 0%, #1A110C 100%);
+  padding: 1.05rem 1.15rem;
+}
+
+.miniStatLabel {
+  margin: 0;
+  color: #D8B879;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.miniStatValue {
+  margin: 0.45rem 0 0;
+  color: #F7F2E9;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.miniStatSub {
+  margin: 0.3rem 0 0;
+  color: #B6A692;
+  font-size: 0.74rem;
+}
+
+/* Demo invoice printable sheet */
+.demoSheet {
+  margin-top: 0.85rem;
+  padding: 1.15rem;
+  border: 1px dashed rgba(216, 184, 121, 0.48);
+  border-radius: 6px;
+  background: #140C07;
+  color: #F4EBDD;
+}
+
+.demoBanner {
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgba(216, 184, 121, 0.24);
+  text-align: center;
+}
+
+.demoWatermark {
+  margin: 0;
+  color: #F5C794;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .statGrid5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filterGrid5,
+  .filterGrid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .twoCol,
+  .twoColEqual {
+    grid-template-columns: 1fr;
+  }
+
+  .statGrid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .statGrid3,
+  .statGrid4,
+  .statGrid5,
+  .filterGrid5,
+  .filterGrid4 {
+    grid-template-columns: 1fr;
+  }
+
+  .itemRow {
+    align-items: flex-start;
+  }
+}
