@@ -116,7 +116,7 @@
 
 .textarea:focus,
 .input:focus {
-  outline: 2px solid rgba(1, 92, 49, 0.35);
+  outline: 2px solid rgba(185, 147, 82, 0.35);
   outline-offset: 2px;
   border-color: var(--accent-dark);
 }

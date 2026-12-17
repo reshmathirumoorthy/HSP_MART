@@ -8,7 +8,8 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { EmptyState } from "@/components/EmptyState";
 import { useCompare } from "@/context/CompareContext";
 import { useCart } from "@/context/CartContext";
-import styles from "./discovery.module.css";
+import { PageHero } from "@/components/internal/EditorialPage";
+import styles from "./compare.module.css";
 
 export function ComparePageClient() {
   const { products, hydrated, removeFromCompare, clearCompare } = useCompare();
@@ -16,16 +17,19 @@ export function ComparePageClient() {
 
   return (
     <div className={styles.page} data-nav-surface="light">
-      <div className="shell">
-        <header className={styles.pageHeader}>
-          <h1 className={styles.pageTitle}>Compare products</h1>
-          <p className={styles.pageCopy}>
-            Side-by-side details using the fields available in the HSP Mart
-            catalogue.
-          </p>
-        </header>
+      <PageHero
+        eyebrow="Product comparison"
+        title="Compare products"
+        lead="Side-by-side details using the fields available in the HSP Mart catalogue."
+        compact
+      />
+      <div className={`shell ${styles.body}`}>
 
-        {!hydrated ? null : products.length < 2 ? (
+        {!hydrated ? (
+          <div className={styles.loadingState} role="status">
+            Preparing comparison table…
+          </div>
+        ) : products.length < 2 ? (
           <EmptyState
             title="Select at least two products"
             copy={
@@ -84,7 +88,7 @@ export function ComparePageClient() {
                           </Link>
                           <button
                             type="button"
-                            className={`btn btn--forest ${styles.ghost}`}
+                            className={styles.addBtn}
                             onClick={() => {
                               const ok = addToCart(product.id, 1);
                               if (ok) openCart();

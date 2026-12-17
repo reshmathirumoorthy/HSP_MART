@@ -57,9 +57,8 @@
 .visual {
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
-  background:
-    linear-gradient(180deg, var(--color-background) 0%, var(--color-sage) 100%);
+  border: 1px solid #D8CBB6;
+  background: #FFFDF9;
 }
 
 .visual > div {
@@ -136,7 +135,7 @@
   grid-template-columns: 2.5rem minmax(4.5rem, 7rem) 2.5rem;
   align-items: center;
   border: 1px solid var(--border-strong);
-  background: var(--bg-sand);
+  background: var(--color-white);
   width: fit-content;
 }
 
@@ -170,7 +169,7 @@
 }
 
 .qtyInput:focus {
-  outline: 2px solid rgba(1, 92, 49, 0.35);
+  outline: 2px solid rgba(185, 147, 82, 0.35);
   outline-offset: -2px;
 }
 
@@ -191,7 +190,7 @@
   min-height: 2.75rem;
   padding: 0.65rem 0.85rem;
   border: 1px solid var(--border-strong);
-  background: var(--bg-sand);
+  background: var(--color-white);
   font: inherit;
   font-size: 16px;
 }
@@ -214,7 +213,7 @@
   min-height: 2.4rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--border-strong);
-  background: var(--bg-sand);
+  background: var(--color-white);
   font: inherit;
   font-size: 0.72rem;
   letter-spacing: 0.1em;
@@ -223,14 +222,14 @@
 }
 
 .orientChipActive {
-  border-color: var(--color-brand);
-  background: var(--color-sage);
-  color: var(--color-brand);
+  border-color: var(--lux-espresso);
+  background: var(--lux-espresso);
+  color: var(--lux-ivory);
   font-weight: 600;
 }
 
 .orientChip:focus-visible {
-  outline: 2px solid rgba(1, 92, 49, 0.45);
+  outline: 2px solid rgba(185, 147, 82, 0.45);
   outline-offset: 2px;
 }
 
@@ -261,10 +260,11 @@
 
 .empty {
   display: grid;
-  gap: 0.75rem;
-  padding: 1.5rem;
-  border: 1px dashed var(--border-strong);
-  background: color-mix(in srgb, var(--surface-elevated) 80%, var(--bg-stone));
+  gap: 0.9rem;
+  justify-items: start;
+  padding: 1.75rem;
+  border: 1px dashed #CDBB9D;
+  background: #F7F2E9;
 }
 
 .empty p {

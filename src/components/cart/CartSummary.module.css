@@ -1,38 +1,26 @@
 .summary {
   display: grid;
-  gap: 1rem;
-  padding: 1.75rem 1.5rem;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-xl);
-  background: var(--surface-feature);
-  box-shadow: var(--shadow-card);
   align-content: start;
-  position: relative;
-}
-
-.summary::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--color-brand), var(--color-accent));
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  gap: 1.1rem;
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border: 1px solid var(--lux-line);
+  background: var(--lux-chocolate);
+  color: var(--lux-text);
 }
 
 .label {
+  margin: 0;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--lux-line);
+  font-family: var(--font-sans);
   font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-brand-dark);
+  color: var(--lux-champagne);
 }
 
-.rows {
-  display: grid;
-  gap: 0.65rem;
-}
+.rows { display: grid; gap: 0.65rem; }
 
 .row,
 .rowMuted {
@@ -40,142 +28,119 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  font-size: 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
 }
 
 .rowMuted {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
+  font-size: 0.84rem;
+  color: var(--lux-text-muted);
 }
 
 .row strong {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--lux-ivory);
 }
 
 .totalRow {
-  padding-top: 0.55rem;
-  border-top: 1px solid var(--hairline);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--lux-line);
 }
 
 .totalRow strong {
-  font-size: 1.35rem;
-  color: var(--color-brand-dark);
+  font-size: 1.6rem;
+  color: var(--lux-champagne);
 }
 
-.note {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
+.note,
+.bulkCopy,
+.localNote {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--lux-text-muted);
 }
 
 .blocked {
-  font-size: 0.88rem;
-  color: var(--color-luxury-red);
-  font-weight: 600;
-  line-height: 1.45;
+  margin: 0;
   padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-luxury-red) 8%, var(--surface-panel));
-  border: 1px solid color-mix(in srgb, var(--color-luxury-red) 20%, var(--hairline));
-}
-
-@media (min-width: 960px) {
-  .summary {
-    position: sticky;
-    top: calc(var(--nav-height) + 1.5rem);
-  }
+  border: 1px solid var(--lux-line-strong);
+  background: rgba(216, 188, 131, 0.08);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--lux-ivory);
 }
 
 .checkout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   text-align: center;
-  font-weight: 800;
-  box-shadow: var(--shadow-card);
+  min-height: 3.35rem;
+  padding: 0.85rem 1.4rem;
+  border: 1px solid #B99352;
+  background: #B99352;
+  color: #160D08;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.checkout:hover:not(:disabled) {
+  background: #D8BC83;
+  border-color: #D8BC83;
 }
 
 .checkout:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-  transform: none;
 }
 
-.continue {
+.continue,
+.bulkLink,
+.clearTrigger {
   justify-self: start;
+  padding-bottom: 0.1rem;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-sans);
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-brand-dark);
-  border-bottom: 1px solid var(--color-brand);
-  padding-bottom: 0.15rem;
-  transition: color var(--duration-fast) var(--ease-out);
+  color: var(--lux-champagne);
 }
 
-.continue:hover {
-  color: var(--color-brand);
+.continue:hover,
+.bulkLink:hover,
+.clearTrigger:hover {
+  color: var(--lux-ivory);
 }
 
-.localNote {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-}
-
-.bulkBlock {
+.bulkBlock,
+.clearBlock {
   display: grid;
-  gap: 0.35rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--hairline);
+  gap: 0.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--lux-line);
 }
 
 .bulkLabel {
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-brand-muted);
-}
-
-.bulkCopy {
-  font-size: 0.88rem;
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
-
-.bulkLink {
-  justify-self: start;
-  margin-top: 0.15rem;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-brand-dark);
-  border-bottom: 1px solid var(--color-brand);
-  padding-bottom: 0.1rem;
-  transition: color var(--duration-fast) var(--ease-out);
-}
-
-.bulkLink:hover {
-  color: var(--color-brand);
-}
-
-.clearBlock {
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--hairline);
-}
-
-.clearTrigger {
+  margin: 0;
+  font-family: var(--font-sans);
   font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  transition: color var(--duration-fast) var(--ease-out);
-}
-
-.clearTrigger:hover {
-  color: var(--color-brand-dark);
+  color: var(--lux-champagne);
 }
 
 .confirm {
@@ -184,8 +149,9 @@
 }
 
 .confirm p {
-  font-size: 0.92rem;
-  color: var(--text-primary);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
 }
 
 .confirmActions {
@@ -194,19 +160,23 @@
 }
 
 .confirmActions button {
+  font-family: var(--font-sans);
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--lux-text-muted);
 }
 
 .confirmClear {
-  color: var(--color-brand-dark) !important;
-  border-bottom: 1px solid var(--color-brand-dark);
+  color: var(--lux-champagne) !important;
+  border-bottom: 1px solid currentColor;
   padding-bottom: 0.1rem;
 }
 
-.confirmClear:hover {
-  color: var(--color-brand) !important;
+@media (min-width: 960px) {
+  .summary {
+    position: sticky;
+    top: calc(var(--nav-height) + 1.5rem);
+  }
 }

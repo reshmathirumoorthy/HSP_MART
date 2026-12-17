@@ -10,6 +10,7 @@ import { CartEmptyState } from "@/components/cart/CartEmptyState";
 import { SavedVariants } from "@/components/cart/SavedVariants";
 import type { CartLine } from "@/lib/cart";
 import { validateResolvedCart } from "@/lib/cartValidation";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./CartPageClient.module.css";
 
 const TOAST_MS = 5000;
@@ -76,15 +77,20 @@ export function CartPageClient() {
 
   return (
     <div className={styles.page} data-nav-surface="light">
-      <div className={`shell ${styles.inner}`}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Your cart</h1>
-          <p className={styles.count}>
+      <PageHero
+        eyebrow="Your selection"
+        title="Your cart"
+        lead="Review your chosen pieces before checkout."
+        meta={
+          <span>
             {hydrated
               ? `${cartCount} ${cartCount === 1 ? "item" : "items"}`
               : "Loading cart…"}
-          </p>
-        </header>
+          </span>
+        }
+        compact
+      />
+      <div className={`shell ${styles.inner}`}>
 
         {!hydrated ? null : resolvedItems.length === 0 ? (
           <>

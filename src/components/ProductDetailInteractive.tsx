@@ -107,6 +107,10 @@ export function ProductDetailInteractive({ product }: Props) {
         <ProductGallery product={product} />
 
         <div className={purchaseStyles.panel}>
+          <p className={purchaseStyles.eyebrow}>
+            {product.category}
+            {product.subcategory ? ` · ${product.subcategory}` : ""}
+          </p>
           <h1 className={purchaseStyles.title}>{displayName(product.name)}</h1>
           {summary ? <p className={purchaseStyles.summary}>{summary}</p> : null}
           {product.packingKind === "hamper_box" && product.dimensions ? (

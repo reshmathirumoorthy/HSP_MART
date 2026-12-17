@@ -1,29 +1,37 @@
 .section {
   display: grid;
-  gap: 1.35rem;
-  padding: 1.75rem 0 0;
-  border-top: 1px solid var(--border);
+  gap: 1.5rem;
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 2rem);
+  border: 1px solid var(--color-border);
+  border-top: 2px solid var(--gold);
+  background: var(--color-ivory);
   scroll-margin-top: calc(var(--nav-height) + 1.5rem);
 }
 
 .head {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border-strong);
 }
 
 .number {
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--gold);
 }
 
 .title {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: var(--display-weight);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 500;
   line-height: 1.1;
-  font-stretch: var(--display-stretch);
+  color: var(--color-text);
 }
 
 .grid {
@@ -33,50 +41,61 @@
 
 .card {
   display: grid;
-  gap: 0.65rem;
-  padding: 1.15rem 1.2rem;
-  border: 1px solid var(--border);
-  background: var(--surface-elevated);
+  align-content: start;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
 }
 
 .cardTop {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
   align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .label {
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--gold);
 }
 
 .edit {
-  font-size: 0.65rem;
+  padding-bottom: 0.1rem;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 0.1rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
 }
 
-.edit:hover {
-  color: var(--text-primary);
-}
+.edit:hover { color: var(--gold-ink); }
+.edit:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 
 .body {
   display: grid;
   gap: 0.2rem;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  line-height: 1.5;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .body strong {
-  color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .items {
@@ -88,32 +107,40 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.95rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
 }
 
 .totals {
   display: grid;
   gap: 0.45rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-border);
 }
 
 .row {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.95rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
 }
 
 .total {
-  font-weight: 600;
-  font-size: 1.05rem;
-  color: var(--text-primary);
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--color-border);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.orderCard {
+  border-top: 2px solid var(--gold);
 }
 
 @media (min-width: 720px) {
   .grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .orderCard {

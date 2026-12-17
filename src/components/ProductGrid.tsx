@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Product } from "@/data/products";
-import { ProductCard } from "@/components/ProductCard";
+import { CatalogueProductCard } from "@/components/CatalogueProductCard";
 import styles from "./ProductGrid.module.css";
 
 type Props = {
@@ -18,7 +18,7 @@ export function ProductGrid({
     <ul className={styles.grid}>
       {products.map((product, index) => (
         <li key={product.id} style={{ animationDelay: `${Math.min(index % 24, 11) * 0.04}s` }}>
-          <ProductCard
+          <CatalogueProductCard
             product={product}
             onWishlistRemoved={onWishlistRemoved}
             actions={renderActions?.(product)}

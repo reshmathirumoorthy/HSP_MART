@@ -1,0 +1,848 @@
+/* Dedicated luxury editorial styling for /about — isolated from /faq (ContentPage.module.css). */
+
+:global(body:has([data-about-canvas="dark"])),
+:global(body:has([data-about-canvas="dark"]) #main-content) {
+  background: var(--lux-espresso);
+}
+
+.page {
+  min-height: 100vh;
+  background: var(--lux-espresso);
+  color: var(--lux-text);
+}
+
+.shell {
+  width: min(100% - 2.5rem, var(--max-width));
+  margin-inline: auto;
+}
+
+/* Shared editorial typography primitives */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 0 0 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lux-champagne);
+}
+
+.eyebrowRule {
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  background: var(--lux-gold);
+  flex: 0 0 auto;
+}
+
+.sectionEyebrow {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lux-champagne);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--lux-ivory);
+  text-wrap: balance;
+}
+
+.sectionLead {
+  margin: 0;
+  max-width: 34rem;
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--lux-text-muted);
+}
+
+/* ==========================================================================
+   Section 1 — Editorial About Hero
+   ========================================================================== */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--lux-espresso);
+  padding-block: clamp(3rem, 5.5vw, 5.25rem);
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(185, 147, 82, 0.13), transparent 38%),
+    linear-gradient(125deg, rgba(22, 13, 8, 0.4), rgba(36, 21, 13, 0.12));
+  pointer-events: none;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.96fr);
+  gap: clamp(2.25rem, 5vw, 4.75rem);
+  align-items: center;
+}
+
+.heroCopy {
+  min-width: 0;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.55rem, 4.6vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--lux-ivory);
+  text-wrap: balance;
+}
+
+.heroTitleAccent {
+  display: block;
+  margin-top: 0.12em;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--lux-champagne);
+}
+
+.heroIntro {
+  margin: 1.5rem 0 0;
+  max-width: 36rem;
+  font-family: var(--font-sans);
+  font-size: clamp(0.96rem, 1.15vw, 1.05rem);
+  font-weight: 300;
+  line-height: 1.85;
+  color: #DDD0BE;
+}
+
+.heroDivider {
+  width: 4rem;
+  height: 1px;
+  margin: 1.75rem 0 1.4rem;
+  background: linear-gradient(90deg, var(--lux-champagne), rgba(216, 188, 131, 0.15));
+}
+
+.heroSupport {
+  margin: 0;
+  max-width: 34rem;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--lux-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.heroVisual {
+  min-width: 0;
+}
+
+.heroFrame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(216, 188, 131, 0.38);
+  background: #1A110C;
+  box-shadow: 0 30px 64px -28px rgba(0, 0, 0, 0.8);
+}
+
+.heroFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0.7rem;
+  border: 1px solid rgba(216, 188, 131, 0.24);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.heroImage {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.heroFrame:hover .heroImage {
+  transform: scale(1.03);
+}
+
+.heroCaption {
+  margin: 0.9rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--lux-champagne);
+}
+
+/* ==========================================================================
+   Section 2 — Who We Are
+   ========================================================================== */
+.purposeSection {
+  background: #1B120C;
+  padding-block: clamp(3.75rem, 6.5vw, 5.75rem);
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.purposeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.purposeLeft {
+  min-width: 0;
+  padding-right: 1rem;
+}
+
+.purposeRule {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--lux-line);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #B9A994;
+}
+
+.purposeRight {
+  min-width: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.purposeBody {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.85;
+  color: #E2D6C5;
+}
+
+.purposeBody strong {
+  font-weight: 500;
+  color: var(--lux-ivory);
+}
+
+.purposeSub {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 300;
+  line-height: 1.82;
+  color: var(--lux-text-muted);
+}
+
+.categoryStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--lux-line);
+}
+
+.categoryTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.05rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid rgba(216, 188, 131, 0.26);
+  background: var(--lux-espresso);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lux-champagne);
+}
+
+/* ==========================================================================
+   Section 3 — What We Bring Together (4 Visual Pillars)
+   ========================================================================== */
+.portfolioSection {
+  background: var(--lux-espresso);
+  padding-block: clamp(3.75rem, 6.5vw, 5.75rem);
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.sectionHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1.25rem 3rem;
+  align-items: end;
+  margin-bottom: clamp(2rem, 3.8vw, 3.25rem);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.pillarGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pillarCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 188, 131, 0.28);
+  background: #F7F2E9;
+  color: #1E1712;
+  text-decoration: none;
+  box-shadow: 0 22px 44px -26px rgba(0, 0, 0, 0.72);
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.pillarCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--lux-champagne);
+  box-shadow: 0 28px 54px -24px rgba(0, 0, 0, 0.85);
+}
+
+.pillarMedia {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #1B120C;
+  border-bottom: 2px solid var(--lux-champagne);
+}
+
+.pillarImage {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pillarCard:hover .pillarImage {
+  transform: scale(1.045);
+}
+
+.pillarBody {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.35rem 1.45rem;
+  background: #FFFDF9;
+}
+
+.pillarIndex {
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #9A7538;
+  margin-bottom: 0.55rem;
+}
+
+.pillarTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.18;
+  color: #160D08;
+}
+
+.pillarDesc {
+  margin: 0.65rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 400;
+  line-height: 1.68;
+  color: #5A4D40;
+}
+
+.pillarLink {
+  margin-top: auto;
+  padding-top: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #160D08;
+}
+
+.pillarLink svg {
+  width: 14px;
+  height: 14px;
+  color: #9A7538;
+  transition: transform 200ms ease;
+}
+
+.pillarCard:hover .pillarLink svg {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+   Section 4 — How You Can Shop (4 Editorial Cards)
+   ========================================================================== */
+.shopSection {
+  background: #1B120C;
+  padding-block: clamp(3.75rem, 6.5vw, 5.75rem);
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.shopGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopCard {
+  display: flex;
+  flex-direction: column;
+  padding: 1.65rem 1.5rem 1.6rem;
+  background: var(--lux-espresso);
+  border: 1px solid rgba(216, 188, 131, 0.24);
+  border-top: 2px solid rgba(216, 188, 131, 0.65);
+  border-radius: 4px;
+  transition: border-color 220ms ease, transform 220ms ease;
+}
+
+.shopCard:hover {
+  border-color: var(--lux-champagne);
+  transform: translateY(-2px);
+}
+
+.shopCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.35rem;
+}
+
+.shopIconWrap {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  border: 1px solid rgba(216, 188, 131, 0.36);
+  background: #22150E;
+  color: var(--lux-champagne);
+}
+
+.shopIconWrap svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.6;
+}
+
+.shopNum {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: rgba(216, 188, 131, 0.62);
+}
+
+.shopTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.18;
+  color: var(--lux-ivory);
+}
+
+.shopDesc {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.87rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--lux-text-muted);
+}
+
+.shopCta {
+  margin-top: auto;
+  padding-top: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lux-champagne);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.shopCta svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 200ms ease;
+}
+
+.shopCta:hover {
+  color: var(--lux-ivory);
+}
+
+.shopCta:hover svg {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+   Section 5 — Our Commitment (Asymmetric Editorial Manifesto)
+   ========================================================================== */
+.commitmentSection {
+  background: var(--lux-espresso);
+  padding-block: clamp(4rem, 7vw, 6.25rem);
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.commitmentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(2.25rem, 5vw, 5.5rem);
+  align-items: start;
+}
+
+.commitmentIntro {
+  min-width: 0;
+}
+
+.commitmentQuote {
+  margin: 1.5rem 0 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--lux-gold);
+  max-width: 28rem;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 300;
+  line-height: 1.82;
+  color: var(--lux-text-muted);
+}
+
+.commitmentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--lux-line);
+}
+
+.commitmentItem {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--lux-line);
+  align-items: baseline;
+}
+
+.commitmentNo {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.45rem;
+  color: var(--lux-champagne);
+  line-height: 1;
+}
+
+.commitmentItemTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--lux-ivory);
+}
+
+.commitmentItemCopy {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--lux-text-muted);
+}
+
+/* ==========================================================================
+   Section 6 — Company Information (Understated Legal Identity)
+   ========================================================================== */
+.legalSection {
+  background: #1A110C;
+  padding-block: clamp(2.5rem, 4.5vw, 3.75rem);
+  border-bottom: 1px solid var(--lux-line);
+}
+
+.legalBar {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+  gap: 1.25rem 3rem;
+  align-items: center;
+}
+
+.legalName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+  font-weight: 500;
+  color: var(--lux-ivory);
+  line-height: 1.2;
+}
+
+.legalText {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: var(--lux-text-muted);
+}
+
+.legalMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: flex-end;
+}
+
+.legalLink {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--lux-champagne);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(216, 188, 131, 0.3);
+  padding-bottom: 0.15rem;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.legalLink:hover {
+  color: var(--lux-ivory);
+  border-bottom-color: var(--lux-ivory);
+}
+
+/* ==========================================================================
+   Section 7 — Final CTA
+   ========================================================================== */
+.ctaSection {
+  background: #130B07;
+  padding-block: clamp(4rem, 7vw, 6.25rem);
+}
+
+.ctaPanel {
+  padding: clamp(2.5rem, 5vw, 4.25rem) clamp(1.5rem, 4vw, 3.5rem);
+  border: 1px solid rgba(216, 188, 131, 0.32);
+  background: linear-gradient(180deg, #1E130C 0%, #160D08 100%);
+  text-align: center;
+  display: grid;
+  justify-items: center;
+}
+
+.ctaTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.2vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--lux-ivory);
+  text-wrap: balance;
+}
+
+.ctaCopy {
+  margin: 1.15rem 0 0;
+  max-width: 35rem;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--lux-text-muted);
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem 1.1rem;
+  margin-top: 2.25rem;
+}
+
+.btnPrimary,
+.btnSecondary,
+.btnOutline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.15rem;
+  padding: 0 1.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+.btnPrimary svg,
+.btnSecondary svg,
+.btnOutline svg {
+  width: 15px;
+  height: 15px;
+}
+
+.btnPrimary {
+  background: var(--lux-champagne);
+  border: 1px solid var(--lux-champagne);
+  color: #160D08;
+}
+
+.btnPrimary:hover {
+  background: #E6CD9A;
+  border-color: #E6CD9A;
+  transform: translateY(-1px);
+}
+
+.btnSecondary {
+  background: #160D08;
+  border: 1px solid rgba(216, 188, 131, 0.52);
+  color: var(--lux-ivory);
+}
+
+.btnSecondary:hover {
+  background: #271911;
+  border-color: var(--lux-champagne);
+  color: var(--lux-champagne);
+}
+
+.btnOutline {
+  background: transparent;
+  border: 1px solid rgba(216, 188, 131, 0.28);
+  color: var(--lux-champagne);
+}
+
+.btnOutline:hover {
+  border-color: var(--lux-champagne);
+  color: var(--lux-ivory);
+}
+
+.btnPrimary:focus-visible,
+.btnSecondary:focus-visible,
+.btnOutline:focus-visible,
+.pillarCard:focus-visible,
+.shopCta:focus-visible,
+.legalLink:focus-visible {
+  outline: 2px solid var(--lux-champagne);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .pillarGrid,
+  .shopGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .legalBar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .legalMeta {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 900px) {
+  .heroGrid,
+  .purposeGrid,
+  .sectionHead,
+  .commitmentGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .purposeLeft {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .shell {
+    width: min(100% - 1.5rem, var(--max-width));
+  }
+
+  .pillarGrid,
+  .shopGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .commitmentItem {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.35rem 0.9rem;
+  }
+
+  .ctaActions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btnPrimary,
+  .btnSecondary,
+  .btnOutline {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroImage,
+  .pillarCard,
+  .pillarImage,
+  .pillarLink svg,
+  .shopCard,
+  .shopCta svg,
+  .btnPrimary,
+  .btnSecondary,
+  .btnOutline {
+    transition: none;
+  }
+}

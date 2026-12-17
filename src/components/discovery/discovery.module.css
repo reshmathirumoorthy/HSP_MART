@@ -221,7 +221,7 @@
 
 .page {
   min-height: 70vh;
-  background: var(--color-ivory);
+  background: var(--color-cream);
   padding: clamp(1.75rem, 4vw, 2.75rem) 0 5rem;
 }
 
@@ -581,7 +581,7 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--bg-sand);
+  background: var(--color-white);
   min-width: 8.5rem;
   font-size: 0.65rem;
   letter-spacing: 0.12em;
@@ -593,8 +593,8 @@
   aspect-ratio: 1;
   width: 6.25rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, #c9b8a4 55%, transparent);
-  background: #e5d8c7;
+  border: 1px solid var(--border);
+  background: #FBF8F2;
   margin-bottom: 0.75rem;
 }
 

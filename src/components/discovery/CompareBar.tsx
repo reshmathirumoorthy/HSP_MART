@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { useCompare } from "@/context/CompareContext";
-import styles from "./discovery.module.css";
+import styles from "./compare-bar.module.css";
 
 function CompareBarBody({
   count,
