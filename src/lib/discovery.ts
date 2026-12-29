@@ -30,10 +30,12 @@ export const MAX_SIMILAR_PRODUCTS = 4;
 export const MIN_SIMILAR_PRODUCTS = 2;
 
 function sharedTagCount(a: Product, b: Product): number {
-  if (!a.tags.length || !b.tags.length) return 0;
-  const left = new Set(a.tags.map((tag) => tag.trim().toLowerCase()).filter(Boolean));
+  const aTags = Array.isArray(a.tags) ? a.tags.filter((tag): tag is string => typeof tag === "string") : [];
+  const bTags = Array.isArray(b.tags) ? b.tags.filter((tag): tag is string => typeof tag === "string") : [];
+  if (!aTags.length || !bTags.length) return 0;
+  const left = new Set(aTags.map((tag) => tag.trim().toLowerCase()).filter(Boolean));
   let hits = 0;
-  for (const tag of b.tags) {
+  for (const tag of bTags) {
     const key = tag.trim().toLowerCase();
     if (key && left.has(key)) hits += 1;
   }

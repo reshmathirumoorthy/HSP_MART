@@ -4,7 +4,7 @@ from sqlalchemy import Connection
 from ..audit import audit
 from ..db import one, run
 from ..errors import fail
-from .common import STAFF_ROLES, customer_owns, is_uuid, supplier_for_user
+from .common import FINANCE, STAFF_ROLES, customer_owns, is_uuid, partner_for_user, supplier_for_user
 from .storage import MAX_UPLOAD_BYTES, put_object, sniff
 
 
@@ -98,8 +98,43 @@ def upload_product_media(conn: Connection, user, product_id: str, filename: str,
     return {"id": row["id"], "url": f"/api/media/{row['id']}", "contentType": kind[0]}
 
 
+def upload_franchise_document(conn: Connection, user, document_type: str, filename: str, data: bytes):
+    """Store a required onboarding document privately against the caller's own franchise partner row."""
+    from . import franchise_onboarding
+
+    if document_type not in franchise_onboarding.DOCUMENT_LABELS:
+        fail("Unknown onboarding document type.")
+    partner = franchise_onboarding.require_own_eligible_partner(conn, user, lock=True)
+    ctype, ext = _check(data)
+    if ctype not in ("application/pdf", "image/png", "image/jpeg"):
+        fail("Upload onboarding documents as a PDF, PNG or JPEG file.")
+    key, sha = put_object(data, f"franchise-onboarding/{partner['id']}", ext, ctype)
+    row = one(conn, """insert into files (kind, entity, entity_id, filename, content_type, size_bytes, sha256,
+                             storage_key, uploaded_by, document_type, review_status, review_note,
+                             reviewed_by, reviewed_at)
+                        values ('document', 'franchise_onboarding', :e, :f, :c, :s, :h, :k, cast(:u as uuid), :d,
+                                'submitted', null, null, null)
+                        returning id::text, document_type, filename, content_type, size_bytes, created_at,
+                                  review_status, review_note, reviewed_by::text as reviewed_by, reviewed_at""",
+              e=str(partner["id"]), f=safe_name(filename), c=ctype, s=len(data), h=sha, k=key, u=user.id, d=document_type)
+    franchise_onboarding.mark_started(conn, user, partner)
+    audit(conn, user, "franchise_onboarding.document_uploaded", "file", row["id"], None,
+          {"partner": partner["code"], "documentType": document_type, "sha256": sha})
+    return row
+
+
 def can_read_file(conn: Connection, user, f) -> bool:
-    """Staff; the order's customer; the supplier holding a PO on the order."""
+    """Admin/finance or the owning franchise for onboarding documents; staff/customer/supplier for order files."""
+    if not user:
+        return False
+    if f["entity"] == "franchise_onboarding":
+        # Deliberately before the generic staff rule: procurement has no onboarding access.
+        if user.role in FINANCE:
+            return True
+        if user.role != "franchise" or not is_uuid(f["entity_id"]):
+            return False
+        partner = partner_for_user(conn, user.id)
+        return bool(partner and str(partner["id"]) == str(f["entity_id"]))
     if user.role in STAFF_ROLES:
         return True
     if f["entity"] != "order" or not is_uuid(f["entity_id"]):

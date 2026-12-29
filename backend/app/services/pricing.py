@@ -9,6 +9,7 @@ MIN_CONTRIBUTION_BPS = 1200
 DEFAULT_COST_RATIO_BPS = 7000
 FREIGHT_GST_RATE_BPS = 1800
 ADVANCE_BPS = 5000
+RESELLER_DISCOUNT_BPS = 1000
 
 
 def pct(amount: int, bps: int) -> int:
@@ -18,6 +19,16 @@ def pct(amount: int, bps: int) -> int:
 
 def advance_due(total: int) -> int:
     return pct(total, ADVANCE_BPS)
+
+
+def reseller_unit_price(unit_price_paise: int) -> int:
+    """Approved reseller own-purchase price: 10% off applicable catalogue price (integer paise)."""
+    if not isinstance(unit_price_paise, int) or unit_price_paise <= 0:
+        raise ValueError("Price must be positive paise")
+    discounted = unit_price_paise - pct(unit_price_paise, RESELLER_DISCOUNT_BPS)
+    if discounted <= 0:
+        raise ValueError("Discounted price must be positive paise")
+    return discounted
 
 
 def js_round(x: float) -> int:

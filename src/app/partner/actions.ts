@@ -144,9 +144,18 @@ export async function onboardingDocumentAction(form: FormData) {
   );
 }
 
-function parsePaise(v: string): number {
-  const n = Number(String(v || "").trim());
-  if (!Number.isFinite(n) || !Number.isInteger(n)) throw new ApiError(400, "Prices must be whole paise amounts.");
+const ALLOWED_GST_RATES_BPS = new Set([0, 500, 1200, 1800, 2800]);
+
+function parsePaise(v: string, label: string): number {
+  const trimmed = String(v || "").trim();
+  if (!trimmed) return 0;
+  if (!/^\d+$/.test(trimmed)) {
+    throw new ApiError(400, `${label} must be a non-negative whole paise amount.`);
+  }
+  const n = Number(trimmed);
+  if (!Number.isSafeInteger(n) || n < 0) {
+    throw new ApiError(400, `${label} must be a non-negative whole paise amount.`);
+  }
   return n;
 }
 
@@ -156,7 +165,7 @@ export async function createResellerInvoiceAction(form: FormData) {
     "/partner/invoices",
     () => {
       const items: Array<Record<string, unknown>> = [];
-      for (let i = 1; i <= 10; i++) {
+      for (let i = 1; i <= 25; i++) {
         const description = str(form, `item_${i}_description`);
         const qtyRaw = str(form, `item_${i}_quantity`);
         const priceRaw = str(form, `item_${i}_unitPricePaise`);
@@ -166,16 +175,31 @@ export async function createResellerInvoiceAction(form: FormData) {
         const discountRaw = str(form, `item_${i}_discountPaise`);
         if (!description && !qtyRaw && !priceRaw && !taxRaw && !hsnSac) continue;
         if (!description) throw new ApiError(400, `Line item ${i}: description is required.`);
+        if (!/^\d+$/.test(qtyRaw)) {
+          throw new ApiError(400, `Line item ${i}: quantity must be a positive whole number.`);
+        }
         const quantity = Number(qtyRaw);
-        if (!Number.isInteger(quantity) || quantity < 1) throw new ApiError(400, `Line item ${i}: quantity must be a positive integer.`);
+        if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100000) {
+          throw new ApiError(400, `Line item ${i}: quantity must be between 1 and 100,000.`);
+        }
+        const unitPricePaise = parsePaise(priceRaw, `Line item ${i}: unit price`);
+        const discountPaise = parsePaise(discountRaw, `Line item ${i}: discount`);
+        const gross = quantity * unitPricePaise;
+        if (discountPaise > gross) {
+          throw new ApiError(400, `Line item ${i}: discount cannot exceed line gross value.`);
+        }
+        const taxRateBps = taxRaw ? Number(taxRaw) : 0;
+        if (!Number.isInteger(taxRateBps) || !ALLOWED_GST_RATES_BPS.has(taxRateBps)) {
+          throw new ApiError(400, `Line item ${i}: choose a supported GST rate (0%, 5%, 12%, 18%, or 28%).`);
+        }
         items.push({
           description,
           hsnSac,
           uom,
           quantity,
-          unitPricePaise: Math.round(Number(priceRaw || "0")),
-          discountPaise: Math.round(Number(discountRaw || "0")),
-          taxRateBps: taxRaw ? Number(taxRaw) : 0,
+          unitPricePaise,
+          discountPaise,
+          taxRateBps,
         });
       }
       if (items.length === 0) throw new ApiError(400, "Add at least one invoice line item.");

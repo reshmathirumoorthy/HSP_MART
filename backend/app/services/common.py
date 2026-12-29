@@ -6,7 +6,12 @@ from ..db import one
 
 EMAIL_RE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
 UUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-FREE_MAIL = re.compile(r"@(gmail|yahoo|outlook|hotmail|icloud|rediffmail|proton)\.", re.I)
+FREE_MAIL = re.compile(
+    r"@(gmail|googlemail|yahoo|ymail|rocketmail|outlook|hotmail|live|msn|icloud|me|mac|aol|protonmail|proton|zoho|zohomail|"
+    r"gmx|mail|inbox|yandex|rediffmail|rediff|sify|indiatimes|vsnl|bsnl|airtelmail|"
+    r"qq|163|126|yeah)\.",
+    re.I,
+)
 STAFF_ROLES = ("hsp_admin", "hsp_finance", "hsp_procurement")
 FINANCE = ("hsp_admin", "hsp_finance")
 

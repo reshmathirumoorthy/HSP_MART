@@ -8,7 +8,11 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": process.env.API_URL ?? "http://localhost:8000",
+      "/api": {
+        target: process.env.API_URL ?? "http://localhost:8000",
+        changeOrigin: true,
+        headers: { "x-hsp-client": "admin" },
+      },
       // Product photos live in the storefront's public/ folder.
       "/images": process.env.STOREFRONT_URL ?? "http://localhost:3000",
     },

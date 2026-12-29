@@ -163,6 +163,35 @@ test.describe("1.2 sessions", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("storefront account logout revokes the session, clears the cookie and leaves no stale account view", async ({
+    page,
+    context,
+  }) => {
+    const email = uniqueEmail("store-logout");
+    await signIn(page, email);
+    await expect(page).toHaveURL(/\/account/);
+    const cookie = (await context.cookies()).find((c) => c.name === "hsp_session")!;
+    expect(cookie.value).toBeTruthy();
+
+    // The account sidebar's two-step logout is the storefront path (not the portal form).
+    await page.getByRole("button", { name: "Logout", exact: true }).first().click();
+    await page.getByRole("button", { name: "Confirm logout" }).first().click();
+    await expect(page).toHaveURL(`${E2E_BASE_URL}/`);
+    expect((await context.cookies()).find((c) => c.name === "hsp_session")).toBeUndefined();
+
+    // The header account icon must open the login gate, not a cached signed-in account page.
+    await page.getByRole("banner").getByRole("link", { name: "Account" }).click();
+    await expect(page).toHaveURL(/\/login\?next=%2Faccount/);
+
+    // Replaying the pre-logout cookie is rejected: the session was revoked server-side.
+    const replay = await context.browser()!.newContext();
+    await replay.addCookies([cookie]);
+    const replayPage = await replay.newPage();
+    await replayPage.goto("/account");
+    await expect(replayPage).toHaveURL(/\/login/);
+    await replay.close();
+  });
+
   test("a tampered session cookie is rejected", async ({ page, context }) => {
     const procurement = uniqueEmail("staff-procurement");
     await createUser(procurement, "hsp_procurement");

@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { btn, ErrorText, input } from "../ui";
 
 export default function Login() {
-  const qc = useQueryClient();
   const [identifier, setIdentifier] = useState("");
   const [sent, setSent] = useState<{ identifier: string; devCode?: string } | null>(null);
   const [code, setCode] = useState("");
@@ -19,8 +17,23 @@ export default function Login() {
       if (!sent) setSent(await api("/auth/otp", { identifier }));
       else {
         await api("/auth/verify", { identifier: sent.identifier, code });
-        await qc.invalidateQueries({ queryKey: ["me"] });
+        location.assign("/");
       }
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    if (!sent) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const next = await api<{ identifier: string; devCode?: string }>("/auth/otp", { identifier: sent.identifier });
+      setSent(next);
+      setCode("");
     } catch (err) {
       setError(err);
     } finally {
@@ -42,7 +55,15 @@ export default function Login() {
         </label>
       )}
       <ErrorText error={error} />
-      <button className={btn} disabled={busy}>{sent ? "Sign in" : "Send code"}</button>
+      <div className="flex gap-2">
+        <button className={btn} disabled={busy}>{sent ? "Sign in" : "Send code"}</button>
+        {sent && (
+          <>
+            <button type="button" className={btn} disabled={busy} onClick={resend}>Send new code</button>
+            <button type="button" className="text-sm underline" disabled={busy} onClick={() => { setSent(null); setCode(""); setError(null); }}>Change email</button>
+          </>
+        )}
+      </div>
     </form>
   );
 }

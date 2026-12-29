@@ -4,18 +4,46 @@ from ..db import all_, run
 from ..errors import fail
 
 
-def latest_ledger(conn: Connection, *, partner_id: str | None = None, order_id: str | None = None):
-    cond, params = "true", {}
-    if order_id:
-        cond, params = "order_id = cast(:v as uuid)", {"v": order_id}
-    elif partner_id:
-        cond, params = "partner_id = cast(:v as uuid)", {"v": partner_id}
-    return all_(conn, f"""select distinct on (order_id) id::text, partner_id::text, order_id::text, rate_bps,
+def latest_ledger(
+    conn: Connection,
+    *,
+    partner_id: str | None = None,
+    order_id: str | None = None,
+    partner_ids: list[str] | None = None,
+    order_ids: list[str] | None = None,
+):
+    # Empty batch filters mean no possible matches; avoid unfiltered queries.
+    if order_ids is not None and len(order_ids) == 0:
+        return []
+    if partner_ids is not None and len(partner_ids) == 0:
+        return []
+
+    conds: list[str] = []
+    params: dict[str, object] = {}
+    if order_id is not None:
+        conds.append("order_id = cast(:order_id as uuid)")
+        params["order_id"] = order_id
+    if order_ids is not None:
+        conds.append("order_id = any(cast(:order_ids as uuid[]))")
+        params["order_ids"] = list(order_ids)
+    if partner_id is not None:
+        conds.append("partner_id = cast(:partner_id as uuid)")
+        params["partner_id"] = partner_id
+    if partner_ids is not None:
+        conds.append("partner_id = any(cast(:partner_ids as uuid[]))")
+        params["partner_ids"] = list(partner_ids)
+
+    where = " and ".join(conds) if conds else "true"
+    return all_(
+        conn,
+        f"""select distinct on (order_id) id::text, partner_id::text, order_id::text, rate_bps,
                               eligible_base_paise::bigint as eligible_base_paise, amount_paise::bigint as amount_paise,
                               deductions_paise::bigint as deductions_paise, status::text as status,
                               payout_id::text, created_at
-                          from commission_ledger where {cond}
-                          order by order_id, created_at desc, id desc""", **params)
+                          from commission_ledger where {where}
+                          order by order_id, created_at desc, id desc""",
+        **params,
+    )
 
 
 def append_ledger(conn: Connection, prev: dict, status: str, note: str, deductions: int | None = None,

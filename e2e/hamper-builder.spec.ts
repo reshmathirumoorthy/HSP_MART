@@ -6,6 +6,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+
+type AxeResults = Awaited<ReturnType<AxeBuilder["analyze"]>>;
+type AxeViolation = AxeResults["violations"][number];
+type AxeNode = AxeViolation["nodes"][number];
 import { E2E_BASE_URL, E2E_REVALIDATE_SECRET } from "../playwright.config";
 import { adminUrl, asUser, sql, uniqueEmail } from "./helpers";
 import fx from "./fixtures/hamper-fit-cases.json" with { type: "json" };
@@ -452,9 +456,13 @@ test.describe.serial("Step 5 · cart, checkout and server checks", () => {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status").filter({ hasText: "Hamper added" })).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa"]).analyze();
-    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+    const results: AxeResults = await new AxeBuilder({ page }).include("#main-content").withTags(["wcag2a", "wcag2aa"]).analyze();
+    const serious = results.violations.filter(
+      (v: AxeViolation) => v.impact === "serious" || v.impact === "critical",
+    );
+    expect(
+      serious.map((v: AxeViolation) => `${v.id}: ${v.nodes.map((n: AxeNode) => n.target.join(" ")).join(", ")}`),
+    ).toEqual([]);
   });
 });
 

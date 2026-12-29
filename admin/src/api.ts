@@ -8,10 +8,12 @@ export class ApiError extends Error {
 
 export async function api<T = unknown>(path: string, body?: unknown): Promise<T> {
   const isForm = body instanceof FormData;
+  const headers: Record<string, string> = { "x-hsp-client": "admin" };
+  if (!(body === undefined || isForm)) headers["content-type"] = "application/json";
   const res = await fetch(`/api${path}`, {
     method: body === undefined ? "GET" : "POST",
     credentials: "include",
-    headers: body === undefined || isForm ? undefined : { "content-type": "application/json" },
+    headers,
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
