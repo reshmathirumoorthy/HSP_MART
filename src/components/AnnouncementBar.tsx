@@ -1,31 +1,22 @@
 import Link from "next/link";
-import { company } from "@/data/company";
-import { announcement, announcementMessages } from "@/lib/siteData";
 import styles from "./AnnouncementBar.module.css";
 
 export function AnnouncementBar() {
-  const phone = company.contact.phone;
-  const tel = phone?.replace(/\s/g, "") ?? "";
-
   return (
     <div className={styles.bar} role="region" aria-label="Store notices">
       <div className={`shell ${styles.inner}`}>
-        {announcementMessages().map((m, i) => (
-          <span key={i} className={styles.item}>
-            {i > 0 ? <span className={styles.sep} aria-hidden>· </span> : null}
-            {m}
-          </span>
-        ))}
-        {announcement.showPhone && phone ? (
-          <span className={`${styles.sep} ${styles.wideOnly}`} aria-hidden>
-            ·
-          </span>
-        ) : null}
-        {announcement.showPhone && phone ? (
-          <a href={`tel:${tel}`} className={`${styles.item} ${styles.wideOnly}`}>
-            Call {phone}
-          </a>
-        ) : null}
+        <p className={styles.message}>
+          <span className={styles.item}>THE ART OF BESPOKE GIFTING</span>
+          <span className={styles.sep} aria-hidden="true">•</span>
+          <span className={styles.item}>WORLDWIDE WHITE-GLOVE DELIVERY</span>
+          <span className={styles.sep} aria-hidden="true">•</span>
+          <span className={styles.item}>PRIVATE COMMISSIONS</span>
+        </p>
+        <div className={styles.links}>
+          <Link href="/account/orders" className={styles.link}>Track Order</Link>
+          <span className={styles.sep} aria-hidden="true">|</span>
+          <Link href="/contact" className={styles.link}>Need Help</Link>
+        </div>
       </div>
     </div>
   );

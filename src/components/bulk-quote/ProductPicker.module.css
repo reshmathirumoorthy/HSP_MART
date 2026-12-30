@@ -19,10 +19,10 @@
   max-height: min(92vh, 44rem);
   display: grid;
   grid-template-rows: auto auto 1fr;
-  background: var(--bg-sand);
+  background: var(--color-white);
   border: 1px solid var(--border);
   border-bottom: 0;
-  box-shadow: var(--shadow-lift);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -102,7 +102,7 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
   background:
-    linear-gradient(180deg, var(--color-background) 0%, var(--color-sage) 100%);
+    linear-gradient(180deg, var(--color-white) 0%, var(--color-ivory) 100%);
 }
 
 .visual > div {

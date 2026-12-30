@@ -1,42 +1,66 @@
 import type { ReactNode } from "react";
+import styles from "./portal-ui.module.css";
 
-export const inputCls =
-  "w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--color-brand)]";
-export const btnCls =
-  "rounded-md bg-[var(--color-brand)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)]";
-export const btnGhostCls =
-  "rounded-md border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-accent-soft)]";
+export const inputCls = styles.input;
+export const btnCls = styles.button;
+export const btnGhostCls = styles.buttonGhost;
 
 export function Flash({ error, ok }: { error?: string; ok?: string }) {
   if (!error && !ok) return null;
   return error ? (
-    <p data-testid="flash-error" role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
+    <p data-testid="flash-error" role="alert" className={`${styles.flash} ${styles.flashError}`}>
       {error}
     </p>
   ) : (
-    <p data-testid="flash-ok" role="status" className="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-900">
+    <p data-testid="flash-ok" role="status" className={`${styles.flash} ${styles.flashOk}`}>
       {ok}
     </p>
   );
 }
 
-export function Badge({ children, tone = "neutral", testId }: { children: ReactNode; tone?: "neutral" | "warn" | "good"; testId?: string }) {
+export function Badge({
+  children,
+  tone = "neutral",
+  testId,
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "warn" | "good";
+  testId?: string;
+}) {
   const tones = {
-    neutral: "bg-[var(--color-ivory-deep)] text-[var(--color-text)]",
-    warn: "bg-amber-100 text-amber-900",
-    good: "bg-green-100 text-green-900",
+    neutral: styles.badgeNeutral,
+    warn: styles.badgeWarn,
+    good: styles.badgeGood,
   };
   return (
-    <span data-testid={testId} className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>
+    <span data-testid={testId} className={`${styles.badge} ${tones[tone]}`}>
       {children}
     </span>
   );
 }
 
-export function Card({ title, children }: { title?: string; children: ReactNode }) {
+export function Card({
+  title,
+  subtitle,
+  action,
+  children,
+}: {
+  title?: string;
+  subtitle?: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <section className="rounded-lg border border-[var(--color-border)] bg-white p-5">
-      {title && <h2 className="mb-3 font-medium">{title}</h2>}
+    <section className={styles.card}>
+      {(title || subtitle || action) && (
+        <header className={styles.cardHead}>
+          <div className={styles.cardHeadCopy}>
+            {title && <h2 className={styles.cardTitle}>{title}</h2>}
+            {subtitle && <p className={styles.cardSubtitle}>{subtitle}</p>}
+          </div>
+          {action ? <div className={styles.cardAction}>{action}</div> : null}
+        </header>
+      )}
       {children}
     </section>
   );
@@ -44,9 +68,9 @@ export function Card({ title, children }: { title?: string; children: ReactNode 
 
 export function Row({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
   return (
-    <div className="flex justify-between gap-4 py-1 text-sm">
-      <dt className="text-[var(--color-text-secondary)]">{label}</dt>
-      <dd data-testid={testId} className="tabular-nums">
+    <div className={styles.row}>
+      <dt className={styles.rowLabel}>{label}</dt>
+      <dd data-testid={testId} className={styles.rowValue}>
         {value}
       </dd>
     </div>

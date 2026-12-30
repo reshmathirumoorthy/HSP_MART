@@ -13,6 +13,14 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // E2E drives the dev server via 127.0.0.1; allow its HMR origin so client hydration is stable.
+  allowedDevOrigins: ["127.0.0.1"],
+  experimental: {
+    serverActions: {
+      // Franchise onboarding accepts 10 MiB documents; leave room for multipart form overhead.
+      bodySizeLimit: "11mb",
+    },
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
@@ -27,11 +35,21 @@ const nextConfig: NextConfig = {
     localPatterns: [
       { pathname: "/images/products/**" },
       { pathname: "/images/**" },
+      // Product media is served by the backend through the /api rewrite.
+      { pathname: "/api/media/**" },
     ],
     remotePatterns: [
       {
         protocol: "https",
         hostname: "images.unsplash.com",
+      },
+      // Legacy Shopify catalogue links still stored on products (see README media migration note).
+      // Scope the allowlist to this store's file path; omit `search` so cache-busting `?v=…` works.
+      {
+        protocol: "https",
+        hostname: "cdn.shopify.com",
+        port: "",
+        pathname: "/s/files/1/0780/9004/3676/files/**",
       },
     ],
   },

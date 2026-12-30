@@ -9,7 +9,8 @@ from ..auth import CurrentUser, require_roles, require_staff
 from ..db import all_, get_conn, one
 from ..errors import fail
 from ..serialize import camel
-from ..services import ai, campaigns, credit_notes, enquiries, exports, files, insights, orders as svc, partners, payouts
+from ..services import ai, campaigns, credit_notes, enquiries, exports, files, franchise_onboarding, insights, orders as svc, partners, payouts
+from ..services import franchise_operations, territories
 from ..services import courier as courier_svc, deposits, grievances, imports, plan, readiness, search, users, programmes, quotes, recipients, suppliers as sup, tally
 from ..services.common import amount_due, net_paid
 from ..services.ledger import latest_ledger
@@ -269,15 +270,17 @@ def supplier_rate(supplier_id: str, body: SupplierRate, user: CurrentUser = Depe
 @router.get("/partners")
 def list_partners(_: CurrentUser = Depends(require_staff), conn: Connection = Depends(get_conn, scope="function")):
     rows = all_(conn, """select p.id::text, p.code, p.type::text as type, p.status::text as status, p.city, p.state, p.pan, p.gstin,
+                                p.gstin_verification_status, p.gstin_verified_at, p.gstin_verification_note,
                                 p.bank_ifsc, p.bank_account_last4, p.agreement_version, p.kyc_verified_at, p.commission_bps,
                                 p.service_fee_bps, p.security_deposit_paise, p.created_at, u.email, u.phone
                          from partners p join users u on u.id = p.user_id order by p.created_at desc""")
     totals: dict[str, dict] = {}
     for r in latest_ledger(conn):
-        t = totals.setdefault(r["partner_id"], {k: 0 for k in ("pending", "earned", "approved", "paid", "reversed")})
-        t[r["status"]] += r["amount_paise"] - r["deductions_paise"]
+        t = totals.setdefault(r["partner_id"], {k: 0 for k in ("pending", "earned", "approved", "paid", "reversed", "under_review")})
+        if r["status"] in t:
+            t[r["status"]] += r["amount_paise"] - r["deductions_paise"]
     for p in rows:
-        p["ledger"] = totals.get(p["id"], {k: 0 for k in ("pending", "earned", "approved", "paid", "reversed")})
+        p["ledger"] = totals.get(p["id"], {k: 0 for k in ("pending", "earned", "approved", "paid", "reversed", "under_review")})
     contracts = all_(conn, """select ac.id::text, ac.status, ac.reference, ac.starts_at, ac.ends_at, ac.renewal_commission_bps,
                                      ac.ended_reason, c.name as customer, c.email, p.code as partner
                               from account_contracts ac join customers c on c.id = ac.customer_id join partners p on p.id = ac.partner_id
@@ -293,6 +296,18 @@ def list_partners(_: CurrentUser = Depends(require_staff), conn: Connection = De
 def verify_partner(partner_id: str, user: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
     partners.verify_partner(conn, user, partner_id)
     return OK
+
+
+class GstinReviewIn(BaseModel):
+    approve: bool
+    note: str = ""
+    evidence: str = ""
+    checkedAuthoritativeSource: bool = False
+
+
+@router.post("/partners/{partner_id}/gstin-review")
+def review_partner_gstin(partner_id: str, body: GstinReviewIn, user: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
+    return partners.review_reseller_gstin(conn, user, partner_id, approve=body.approve, note=body.note, evidence=body.evidence, checked_authoritative_source=body.checkedAuthoritativeSource)
 
 
 class PartnerStatus(BaseModel):
@@ -348,6 +363,21 @@ def approve_commissions(partner_id: str, user: CurrentUser = Depends(FINANCE), c
     return {"approved": partners.approve_commissions(conn, user, partner_id)}
 
 
+@router.get("/commissions/self-referral-reviews")
+def list_self_referral_reviews(status: str | None = None, _: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
+    return camel({"reviews": partners.list_self_referral_reviews(conn, status=status)})
+
+
+class SelfReferralReviewIn(BaseModel):
+    decision: Literal["confirm_self_referral", "release_commission"]
+    note: str = ""
+
+
+@router.post("/commissions/self-referral-reviews/{order_id}")
+def review_self_referral(order_id: str, body: SelfReferralReviewIn, user: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
+    return partners.review_self_referral_commission(conn, user, order_id, decision=body.decision, note=body.note)
+
+
 class KeyAccount(BaseModel):
     on: bool
 
@@ -376,6 +406,216 @@ def create_contract(body: ContractIn, user: CurrentUser = Depends(FINANCE), conn
 def end_contract(contract_id: str, body: Reason, user: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
     partners.end_contract(conn, user, contract_id, body.reason)
     return OK
+
+
+# ── Franchise applications (admin/finance only) ──
+
+@router.get("/franchise/applications")
+def franchise_applications(user: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
+    data = partners.list_franchise_applications(conn)
+    data["deposit_liability_paise"] = insights.deposit_liability(conn)
+    return camel(data)
+
+
+@router.get("/franchise/applications/{partner_id}")
+def franchise_application_detail(partner_id: str, user: CurrentUser = Depends(FINANCE),
+                                 conn: Connection = Depends(get_conn, scope="function")):
+    application = partners.franchise_application(conn, partner_id)
+    if not application:
+        raise HTTPException(404, "Franchise application not found.")
+    return camel({"application": application})
+
+
+@router.post("/franchise/applications/{partner_id}/reject")
+def franchise_application_reject(partner_id: str, body: Reason, user: CurrentUser = Depends(FINANCE),
+                                 conn: Connection = Depends(get_conn, scope="function")):
+    application = partners.reject_franchise_application(conn, user, partner_id, body.reason)
+    if not application:
+        raise HTTPException(404, "Franchise application not found.")
+    return camel({"application": application})
+
+
+# ── Franchise territories (admin/finance only) ──
+
+class TerritoryIn(BaseModel):
+    name: str = Field(max_length=120)
+    state: str = Field(max_length=80)
+    district: str = Field(max_length=120)
+    city: str = Field(max_length=120)
+    status: str = "inactive"
+
+
+class TerritoryEditIn(BaseModel):
+    name: str = Field(max_length=120)
+    state: str = Field(max_length=80)
+    district: str = Field(max_length=120)
+    city: str = Field(max_length=120)
+
+
+class TerritoryAssignIn(BaseModel):
+    partnerId: str | None = None
+
+
+class TerritoryStatusIn(BaseModel):
+    status: str
+
+
+def _territory_or_404(conn: Connection, territory_id: str) -> dict:
+    row = territories.detail(conn, territory_id)
+    if not row:
+        raise HTTPException(404, "Territory not found.")
+    return row
+
+
+@router.get("/franchise/territories")
+def franchise_territories(status: str | None = None, state: str | None = None, district: str | None = None,
+                          city: str | None = None, partnerId: str | None = None, search: str | None = None,
+                          user: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
+    rows = territories.list_territories(conn, status=status, state=state, district=district, city=city,
+                                        partner_id=partnerId, search=search)
+    return camel({"territories": rows})
+
+
+@router.post("/franchise/territories")
+def franchise_territory_create(body: TerritoryIn, user: CurrentUser = Depends(FINANCE),
+                               conn: Connection = Depends(get_conn, scope="function")):
+    row = territories.create_territory(conn, user, name=body.name, state=body.state, district=body.district,
+                                       city=body.city, status=body.status)
+    return camel({"territory": _territory_or_404(conn, row["id"])})
+
+
+@router.get("/franchise/territories/{territory_id}")
+def franchise_territory_detail(territory_id: str, user: CurrentUser = Depends(FINANCE),
+                               conn: Connection = Depends(get_conn, scope="function")):
+    return camel({"territory": _territory_or_404(conn, territory_id)})
+
+
+@router.post("/franchise/territories/{territory_id}/edit")
+def franchise_territory_edit(territory_id: str, body: TerritoryEditIn, user: CurrentUser = Depends(FINANCE),
+                             conn: Connection = Depends(get_conn, scope="function")):
+    _territory_or_404(conn, territory_id)
+    row = territories.update_territory(conn, user, territory_id, name=body.name, state=body.state,
+                                       district=body.district, city=body.city)
+    return camel({"territory": _territory_or_404(conn, territory_id)} if row else {"territory": None})
+
+
+@router.post("/franchise/territories/{territory_id}/assign")
+def franchise_territory_assign(territory_id: str, body: TerritoryAssignIn, user: CurrentUser = Depends(FINANCE),
+                               conn: Connection = Depends(get_conn, scope="function")):
+    _territory_or_404(conn, territory_id)
+    row = territories.assign_territory(conn, user, territory_id, body.partnerId)
+    return camel({"territory": row})
+
+
+@router.post("/franchise/territories/{territory_id}/status")
+def franchise_territory_status(territory_id: str, body: TerritoryStatusIn, user: CurrentUser = Depends(FINANCE),
+                               conn: Connection = Depends(get_conn, scope="function")):
+    _territory_or_404(conn, territory_id)
+    row = territories.set_status(conn, user, territory_id, body.status)
+    return camel({"territory": row})
+
+
+# ── Franchise operations review (admin/finance only) ──
+
+def _order_status_filter(status: str | None):
+    return franchise_operations.parse_status(status, franchise_operations.ORDER_STATUSES, "status")
+
+
+def _commission_status_filter(status: str | None):
+    return franchise_operations.parse_status(status, franchise_operations.COMMISSION_STATUSES, "status")
+
+
+@router.get("/franchise-operations/overview")
+def franchise_operations_overview(partnerId: str | None = None, territoryId: str | None = None,
+                                  dateFrom: str | None = None, dateTo: str | None = None,
+                                  search: str | None = None, user: CurrentUser = Depends(FINANCE),
+                                  conn: Connection = Depends(get_conn, scope="function")):
+    return camel(franchise_operations.admin_overview(
+        conn,
+        partner_id=partnerId,
+        territory_id=territoryId,
+        date_from=franchise_operations.parse_date(dateFrom, "dateFrom"),
+        date_to=franchise_operations.parse_date(dateTo, "dateTo"),
+        search=search,
+    ))
+
+
+@router.get("/franchise-operations/orders")
+def franchise_operations_orders(partnerId: str | None = None, territoryId: str | None = None,
+                                status: str | None = None, dateFrom: str | None = None,
+                                dateTo: str | None = None, search: str | None = None,
+                                limit: str | None = None, user: CurrentUser = Depends(FINANCE),
+                                conn: Connection = Depends(get_conn, scope="function")):
+    return camel(franchise_operations.admin_orders(
+        conn,
+        partner_id=partnerId,
+        territory_id=territoryId,
+        status=_order_status_filter(status),
+        date_from=franchise_operations.parse_date(dateFrom, "dateFrom"),
+        date_to=franchise_operations.parse_date(dateTo, "dateTo"),
+        search=search,
+        limit=franchise_operations.parse_limit(limit),
+    ))
+
+
+@router.get("/franchise-operations/commissions")
+def franchise_operations_commissions(partnerId: str | None = None, territoryId: str | None = None,
+                                     status: str | None = None, dateFrom: str | None = None,
+                                     dateTo: str | None = None, orderNumber: str | None = None,
+                                     limit: str | None = None, user: CurrentUser = Depends(FINANCE),
+                                     conn: Connection = Depends(get_conn, scope="function")):
+    return camel(franchise_operations.admin_commissions(
+        conn,
+        partner_id=partnerId,
+        territory_id=territoryId,
+        status=_commission_status_filter(status),
+        date_from=franchise_operations.parse_date(dateFrom, "dateFrom"),
+        date_to=franchise_operations.parse_date(dateTo, "dateTo"),
+        order_number=orderNumber,
+        limit=franchise_operations.parse_limit(limit),
+    ))
+
+
+# ── Franchise onboarding review (admin/finance only) ──
+
+class OnboardingDocumentReviewIn(BaseModel):
+    decision: Literal["approved", "rejected"]
+    note: str | None = None
+
+
+@router.post("/franchise/onboarding/documents/{file_id}/review")
+def franchise_onboarding_document_review(file_id: str, body: OnboardingDocumentReviewIn,
+                                         user: CurrentUser = Depends(FINANCE),
+                                         conn: Connection = Depends(get_conn, scope="function")):
+    return camel({"document": franchise_onboarding.review_document(conn, user, file_id, body.decision, body.note)})
+
+
+@router.get("/franchise/onboarding")
+def franchise_onboarding_list(status: str | None = None, search: str | None = None,
+                              user: CurrentUser = Depends(FINANCE), conn: Connection = Depends(get_conn, scope="function")):
+    return camel(franchise_onboarding.list_for_admin(conn, user, status=status, search=search))
+
+
+def _onboarding_or_404(conn: Connection, user: CurrentUser, partner_id: str) -> dict:
+    row = franchise_onboarding.admin_detail(conn, user, partner_id)
+    if not row:
+        raise HTTPException(404, "Franchise onboarding not found.")
+    return row
+
+
+@router.get("/franchise/onboarding/{partner_id}")
+def franchise_onboarding_detail(partner_id: str, user: CurrentUser = Depends(FINANCE),
+                                conn: Connection = Depends(get_conn, scope="function")):
+    return camel({"onboarding": _onboarding_or_404(conn, user, partner_id)})
+
+
+@router.post("/franchise/onboarding/{partner_id}/complete")
+def franchise_onboarding_complete(partner_id: str, user: CurrentUser = Depends(FINANCE),
+                                  conn: Connection = Depends(get_conn, scope="function")):
+    row = franchise_onboarding.complete(conn, user, partner_id)
+    if not row:
+        raise HTTPException(404, "Franchise onboarding not found.")
+    return camel({"onboarding": row})
 
 
 # ── Payouts & finance ──

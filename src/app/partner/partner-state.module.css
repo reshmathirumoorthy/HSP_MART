@@ -1,0 +1,66 @@
+/* Shared dark luxury loading and recovery states for /partner/* routes. */
+
+.state {
+  width: min(100% - 2rem, 1120px);
+  margin: 2rem auto;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  border: 1px solid rgba(216, 184, 121, 0.26);
+  border-top: 2px solid #D8B879;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #211711 0%, #1B120C 100%);
+  color: #F7F2E9;
+  box-shadow: 0 20px 44px -30px rgba(0, 0, 0, 0.72);
+}
+
+.state h1 {
+  margin: 0;
+  color: #F7F2E9;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.state p {
+  margin: 0.75rem 0 0;
+  color: #C9BBA7;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.25rem;
+  border: 1px solid #D8B879;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #DEC18A 0%, #C39E5F 100%);
+  padding: 0.65rem 1.25rem;
+  color: #160D08;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: linear-gradient(180deg, #E8CE9C 0%, #CFA969 100%);
+}
+
+.loading::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin-bottom: 0.65rem;
+  background: #D8B879;
+}
+
+@media (max-width: 560px) {
+  .state {
+    width: min(100% - 1.5rem, 1120px);
+  }
+}

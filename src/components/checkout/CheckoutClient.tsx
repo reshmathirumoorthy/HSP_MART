@@ -36,6 +36,7 @@ import { CheckoutSummary } from "@/components/checkout/CheckoutSummary";
 import { OrderSuccess } from "@/components/checkout/OrderSuccess";
 import { formatPrice } from "@/data/products";
 import { isProductCustomizable } from "@/lib/productModel";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./CheckoutClient.module.css";
 
 const SHIPPING_AMOUNT = 0;
@@ -251,9 +252,12 @@ export function CheckoutClient() {
   if (!hydrated) {
     return (
       <div className={styles.page} data-nav-surface="light">
-        <div className={`shell ${styles.inner}`}>
-          <p className={styles.loading}>Preparing checkout…</p>
-        </div>
+        <PageHero
+          eyebrow="Secure checkout"
+          title="Checkout"
+          lead="Preparing checkout…"
+          compact
+        />
       </div>
     );
   }
@@ -271,40 +275,43 @@ export function CheckoutClient() {
   if (cartCount === 0) {
     return (
       <div className={styles.page} data-nav-surface="light">
-        <div className={`shell ${styles.inner}`}>
-          <div className={styles.empty}>
-            <p className={styles.label}>Checkout</p>
-            <h1 className={styles.emptyTitle}>Your cart is empty</h1>
-            <p className={styles.emptyCopy}>
-              Add something to your cart before continuing to checkout.
-            </p>
+        <PageHero
+          eyebrow="Checkout"
+          title="Your cart is empty"
+          lead="Add something to your cart before continuing to checkout."
+          actions={
             <Link href="/products" className="btn btn--dark">
               Back to products
             </Link>
-          </div>
-        </div>
+          }
+          compact
+        />
       </div>
     );
   }
 
   return (
     <div className={styles.page} data-nav-surface="light">
+      <PageHero
+        eyebrow="Secure checkout"
+        title="Checkout"
+        lead="Complete your details to finish this order walkthrough."
+        compact
+      />
       <div className={`shell ${styles.inner}`}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Checkout</h1>
-          <p className={styles.demoBanner} role="status">
-            Prices exclude GST. GST and delivery are calculated on the next
-            screen, where you pay securely through Razorpay.
-          </p>
-          {interruptedAttempt ? (
+        <div className={styles.flowHeader}>
+          <div className={styles.notices}>
             <p className={styles.demoBanner} role="status">
-              Your last attempt didn&apos;t finish. Placing the order again
-              continues the same order — you won&apos;t be charged twice.
+              Prices exclude GST. GST and delivery are calculated on the next
+              screen, where you pay securely through Razorpay.
             </p>
-          ) : null}
-          <p className={styles.copy}>
-            Complete your details to finish this order walkthrough.
-          </p>
+            {interruptedAttempt ? (
+              <p className={styles.demoBanner} role="status">
+                Your last attempt didn&apos;t finish. Placing the order again
+                continues the same order — you won&apos;t be charged twice.
+              </p>
+            ) : null}
+          </div>
           <CheckoutProgress current={step} />
           {hasFormErrors ? (
             <div
@@ -319,7 +326,7 @@ export function CheckoutClient() {
               Review the highlighted fields below.
             </div>
           ) : null}
-        </header>
+        </div>
 
         <div className={styles.layout}>
           <div className={styles.formColumn}>

@@ -56,7 +56,9 @@ def test_thirty_items_fast():
 
 @pytest.mark.skipif(not shutil.which("npx"), reason="node not installed")
 def test_same_result_as_typescript_engine():
-    out = subprocess.run(["npx", "tsx", "--tsconfig", "tsconfig.json", "scripts/verify-hamper-fit.ts", "--json"],
+    npx = shutil.which("npx")
+    assert npx is not None
+    out = subprocess.run([npx, "tsx", "--tsconfig", "tsconfig.json", "scripts/verify-hamper-fit.ts", "--json"],
                          cwd=ROOT, capture_output=True, text=True, timeout=120, check=True).stdout
     ts = json.loads(out)
     for c in FX["cases"]:

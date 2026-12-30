@@ -26,6 +26,7 @@ import { QuoteRequirements } from "@/components/bulk-quote/QuoteRequirements";
 import { QuoteCustomerForm } from "@/components/bulk-quote/QuoteCustomerForm";
 import { QuoteReview } from "@/components/bulk-quote/QuoteReview";
 import { QuoteSummary } from "@/components/bulk-quote/QuoteSummary";
+import { PageHero } from "@/components/internal/EditorialPage";
 import { QuoteSuccess } from "@/components/bulk-quote/QuoteSuccess";
 import styles from "./bulk-quote.module.css";
 
@@ -198,17 +199,22 @@ export function BulkQuoteClient({ initialProducts = [] }: Props) {
 
   return (
     <div className={styles.page} data-nav-surface="light">
-      <div className={`shell ${styles.inner}`}>
-        <header className={styles.banner}>
-          <div className={styles.header}>
-            <h1 className={styles.title}>Request a bulk quote</h1>
-            <p className={styles.copy}>
-              For teams, offices, and corporate gifting. Share products,
-              quantities, and any customization needs. HSP prices every request
-              against approved suppliers and replies with a formal quotation.
-            </p>
+      <PageHero
+        eyebrow="Corporate enquiries"
+        title="Request a bulk quote"
+        lead="For teams, offices, and corporate gifting. Share products, quantities, and any customization needs. HSP prices every request against approved suppliers and replies with a formal quotation."
+        aside={
+          <div className={styles.heroAside}>
+            <p className={styles.heroAsideLabel}>Concierge service</p>
+            <ul className={styles.heroAsideList}>
+              <li>Dedicated corporate account manager</li>
+              <li>Custom logo foil stamping &amp; gift sleeves</li>
+              <li>GST-compliant B2B invoicing &amp; pan-India dispatch</li>
+            </ul>
           </div>
-        </header>
+        }
+      />
+      <div className={`shell ${styles.inner}`}>
         <QuoteProgress current={step} />
 
         <div className={styles.layout}>

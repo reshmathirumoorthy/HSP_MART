@@ -1,41 +1,44 @@
 .page {
   position: relative;
-  background: var(--color-ivory);
+  background: #F7F2E9;
+  color: #1E1712;
   min-height: 100vh;
-  padding-bottom: 4rem;
 }
 
 .top {
   position: relative;
   z-index: var(--z-base);
-  padding: 1rem 0 0;
+  width: min(100% - 2.5rem, var(--max-width));
+  margin-inline: auto;
+  padding: clamp(1.35rem, 2.5vw, 2.25rem) 0 0;
 }
 
 .section {
   padding-block: var(--section-y);
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid #D8CBB6;
 }
 
 .configure {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 3rem;
-  padding-bottom: 3rem;
+  gap: clamp(2.5rem, 4vw, 4rem);
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
   min-width: 0;
 }
 
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 3rem;
+  gap: clamp(2rem, 4vw, 4.5rem);
   min-width: 0;
   padding-bottom: 1rem;
+  align-items: start;
 }
 
 .descriptionSection {
   padding-block: var(--section-y);
-  border-bottom: 1px solid var(--hairline);
-  background: var(--color-surface);
+  border-bottom: 1px solid #D8CBB6;
+  background: #FFFDF9;
 }
 
 .descriptionBlock {
@@ -49,17 +52,16 @@
   font-size: var(--text-section);
   line-height: 1.15;
   letter-spacing: -0.01em;
-  color: var(--text-primary);
+  color: #160D08;
   margin-bottom: 1rem;
-  font-weight: var(--display-weight);
-  font-stretch: var(--display-stretch);
+  font-weight: 500;
 }
 
 .descriptionCopy {
   font-family: var(--font-sans);
   font-size: var(--text-body);
-  line-height: 1.75;
-  color: var(--text-secondary);
+  line-height: 1.8;
+  color: #5A4D40;
   max-width: 64rem;
 }
 
@@ -68,48 +70,24 @@
   scroll-margin-top: calc(var(--nav-height) + 1.5rem);
 }
 
-@media (min-width: 960px) {
+@media (max-width: 720px) {
   .top {
-    padding-top: 2rem;
+    width: min(100% - 1.5rem, var(--max-width));
   }
+}
 
-  .configure {
-    padding-bottom: 4rem;
-    gap: 5rem;
-  }
-
+@media (min-width: 960px) {
   .hero {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 6rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 4.5vw, 4.5rem);
   }
 
-  .descriptionSection {
-    padding-block: calc(var(--section-y) * 1.5);
-  }
-
-  .descriptionHeading {
-    font-size: var(--text-page);
-    margin-bottom: 1.25rem;
-  }
-
-  .descriptionCopy {
-    font-size: 1.15rem;
+  .hero > :last-child {
+    position: sticky;
+    top: 6rem;
   }
 
   .configure :global(#customize) {
     grid-column: 1 / -1;
-  }
-}
-@media (min-width: 960px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: clamp(3rem, 5vw, 5rem);
-  }
-
-  /* Keep price + primary action in view while browsing the gallery. */
-  .hero > :last-child {
-    position: sticky;
-    top: 6.5rem;
   }
 }

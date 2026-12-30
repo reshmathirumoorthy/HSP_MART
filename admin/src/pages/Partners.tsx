@@ -4,7 +4,9 @@ import { api, inr, rupeesToPaise, when } from "../api";
 import { Badge, btn, btnGhost, Card, ErrorText, Field, input, Loading, PageTitle, useAction } from "../ui";
 
 type Ledger = Record<"pending" | "earned" | "approved" | "paid" | "reversed", number>;
-type P = { id: string; code: string; type: string; status: string; city: string | null; pan: string; bankIfsc: string; bankAccountLast4: string;
+type P = { id: string; code: string; type: string; status: string; city: string | null; pan: string; gstin?: string | null;
+  gstinVerificationStatus?: string | null; gstinVerificationNote?: string | null; gstinVerifiedAt?: string | null;
+  bankIfsc: string; bankAccountLast4: string;
   agreementVersion: string; commissionBps: number; securityDepositPaise: number; email: string | null; phone: string | null; ledger: Ledger };
 type D = {
   partners: P[];
@@ -47,18 +49,29 @@ function PartnerRow({ p, role, pending }: { p: P; role: string; pending: boolean
   const status = useAction(`/admin/partners/${p.id}/status`, KEY);
   const approve = useAction(`/admin/partners/${p.id}/approve-commissions`, KEY);
   const deposit = useAction(`/admin/partners/${p.id}/deposit`, KEY);
+  const gstinReview = useAction(`/admin/partners/${p.id}/gstin-review`, KEY);
   const [amount, setAmount] = useState("");
+  const [gstinNote, setGstinNote] = useState("");
   const finance = ["hsp_admin", "hsp_finance"].includes(role);
+  const gstinStatus = p.gstinVerificationStatus ?? (p.type === "reseller" ? (p.gstin ? "pending_verification" : "missing") : "not_required");
   return (
     <section data-testid={`partner-${p.email ?? p.phone}`} className="rounded-lg border border-line bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-medium">{p.code} · {p.email ?? p.phone} <Badge>{p.status}</Badge></p>
-          <p className="text-xs text-muted">{p.type} · {p.city} · PAN {p.pan} · IFSC {p.bankIfsc} ··{p.bankAccountLast4} · agreement {p.agreementVersion} · {(p.commissionBps / 100).toFixed(0)}%</p>
-          <p className="mt-1 text-xs tabular-nums">Pending {inr(p.ledger.pending)} · Earned {inr(p.ledger.earned)} · Approved {inr(p.ledger.approved)} · Paid {inr(p.ledger.paid)}</p>
+          <p className="font-medium">{p.code} - {p.email ?? p.phone} <Badge>{p.status}</Badge></p>
+          <p className="text-xs text-muted">{p.type} - {p.city} - PAN {p.pan} - GSTIN {p.gstin || "-"} <Badge>{gstinStatus}</Badge> - IFSC {p.bankIfsc} - {p.bankAccountLast4} - agreement {p.agreementVersion} - {(p.commissionBps / 100).toFixed(0)}%</p>
+          {p.gstinVerificationNote && <p className="mt-1 text-xs text-muted">GSTIN note: {p.gstinVerificationNote}</p>}
+          <p className="mt-1 text-xs tabular-nums">Pending {inr(p.ledger.pending)} - Earned {inr(p.ledger.earned)} - Approved {inr(p.ledger.approved)} - Paid {inr(p.ledger.paid)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {p.status === "kyc_pending" && finance && <button className={btnGhost} onClick={() => verify.run({}, "KYC verified — partner activated")}>Verify KYC</button>}
+          {p.status === "kyc_pending" && finance && <button className={btnGhost} onClick={() => verify.run({}, "KYC verified - partner activated")}>Verify KYC</button>}
+          {p.type === "reseller" && finance && gstinStatus === "pending_verification" && (
+            <>
+              <input aria-label="GSTIN review note" placeholder="GSTIN review note / evidence" className={`${input} w-56`} value={gstinNote} onChange={(e) => setGstinNote(e.target.value)} />
+              <button className={btnGhost} onClick={() => gstinReview.run({ approve: true, note: gstinNote || "GSTIN verified in review", evidence: gstinNote || "Admin portal review", checkedAuthoritativeSource: true }, "GSTIN verified")}>Approve GSTIN</button>
+              <button className={btnGhost} onClick={() => gstinReview.run({ approve: false, note: gstinNote || "GSTIN rejected during review" }, "GSTIN rejected")}>Reject GSTIN</button>
+            </>
+          )}
           {p.status === "active" && finance && <button className={btnGhost} onClick={() => approve.run({}, "Eligible commissions approved")}>Approve earned commission</button>}
           {p.status === "active" && role === "hsp_admin" && <button className={btnGhost} onClick={() => status.run({ status: "suspended" }, "Partner suspended")}>Suspend</button>}
           {p.status === "suspended" && role === "hsp_admin" && <button className={btnGhost} onClick={() => status.run({ status: "active" }, "Partner reinstated")}>Reinstate</button>}
@@ -67,13 +80,13 @@ function PartnerRow({ p, role, pending }: { p: P; role: string; pending: boolean
           )}
           {p.type === "franchise" && finance && p.status !== "terminated" && (
             <form className="flex gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); deposit.run({ depositPaise: rupeesToPaise(amount) }, "Deposit recorded as liability"); }}>
-              <input aria-label="Deposit received" placeholder={`Deposit ₹ (now ${inr(p.securityDepositPaise)})`} className={`${input} w-48`} value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <input aria-label="Deposit received" placeholder={`Deposit (now ${inr(p.securityDepositPaise)})`} className={`${input} w-48`} value={amount} onChange={(e) => setAmount(e.target.value)} />
               <button className={btnGhost}>Record deposit</button>
             </form>
           )}
         </div>
       </div>
-      {verify.feedback}{status.feedback}{approve.feedback}{deposit.feedback}
+      {verify.feedback}{gstinReview.feedback}{status.feedback}{approve.feedback}{deposit.feedback}
       {settling && <SettlementForm p={p} />}
     </section>
   );

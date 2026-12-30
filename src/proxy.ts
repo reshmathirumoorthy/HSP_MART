@@ -5,11 +5,15 @@
  *    'strict-dynamic'. Inline <script> tags without the nonce cannot run.
  * 2. Optimistic sign-in gate: protected areas need a validly signed session cookie. Role checks are NOT done here —
  *    roles change (e.g. KYC promotes a customer to associate) and the DB-backed DAL (src/lib/auth/dal.ts) decides.
+ *    The franchise login is public; every other /franchise path is gated and then guarded by requireFranchise().
  */
 import { NextResponse, type NextRequest } from "next/server";
 import { readSession, SESSION_COOKIE } from "@/lib/auth/token";
 
-const PROTECTED = ["/admin", "/partner", "/supplier", "/account"];
+const PROTECTED = ["/admin", "/franchise", "/partner", "/supplier", "/account"];
+const isFranchiseArea = (path: string) => path === "/franchise" || path.startsWith("/franchise/");
+const isPublicFranchisePath = (path: string) =>
+  path === "/franchise/login" || path === "/franchise/login/";
 
 export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV === "development") {
   return [
@@ -33,10 +37,13 @@ export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV 
 
 export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  if (
+    PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`)) &&
+    !isPublicFranchisePath(pathname)
+  ) {
     const session = await readSession(req.cookies.get(SESSION_COOKIE)?.value);
     if (!session) {
-      const url = new URL("/login", req.url);
+      const url = new URL(isFranchiseArea(pathname) ? "/franchise/login" : "/login", req.url);
       url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }

@@ -5,6 +5,7 @@ from sqlalchemy import Connection
 from ..audit import audit
 from ..db import all_, one, run
 from ..errors import fail
+from . import territories
 from .common import FINANCE, doc_number, is_uuid
 
 
@@ -64,6 +65,7 @@ def decide_settlement(conn: Connection, actor, settlement_id: str, *, approve: b
         run(conn, """update deposit_settlements set status = 'approved', decided_by = cast(:u as uuid), decided_at = now(),
                          payout_reference = :ref where id = :id""", u=actor.id, ref=payout_reference.strip() or None, id=s["id"])
         run(conn, "update partners set security_deposit_paise = 0, status = 'terminated', updated_at = now() where id = :id", id=p["id"])
+        territories.deactivate_for_partner(conn, p["id"], actor=actor)
         audit(conn, actor, "deposit.settled", "deposit_settlement", s["id"], {"depositPaise": s["deposit_paise"]},
               {"refundPaise": s["refund_paise"], "deductionPaise": s["deduction_paise"], "reference": payout_reference.strip(),
                "accounting": "liability released; deductions recognised against documented claims", "partnerStatus": "terminated"})

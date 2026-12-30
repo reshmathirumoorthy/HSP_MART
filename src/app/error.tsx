@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./not-found.module.css";
 
 type Props = {
@@ -15,27 +16,22 @@ type Props = {
 export default function Error({ error, reset }: Props) {
   return (
     <div className={styles.page} data-nav-surface="light">
-      <div className={`shell ${styles.inner}`}>
-        <p className={styles.label}>Something went wrong</p>
-        <h1 className={styles.title}>We hit an unexpected error</h1>
-        <p className={styles.copy}>
-          The page could not be loaded. Try again, or head back to the
-          homepage.
-        </p>
-        <div className={styles.actions}>
-          <button type="button" className="btn btn--dark" onClick={reset}>
-            Try again
-          </button>
-          <Link href="/" className="btn btn--ghost-dark">
-            Back to home
-          </Link>
-        </div>
-        {error?.digest ? (
-          <p className={styles.copy}>
-            <small>Reference: {error.digest}</small>
-          </p>
-        ) : null}
-      </div>
+      <PageHero
+        eyebrow="Something went wrong"
+        title="We hit an unexpected error"
+        lead="The page could not be loaded. Try again, or head back to the homepage."
+        meta={error?.digest ? <small>Reference: {error.digest}</small> : undefined}
+        actions={
+          <div className={styles.actions}>
+            <button type="button" className="btn btn--dark" onClick={reset}>
+              Try again
+            </button>
+            <Link href="/" className="btn btn--ghost-dark">
+              Back to home
+            </Link>
+          </div>
+        }
+      />
     </div>
   );
 }

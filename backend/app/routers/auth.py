@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import Connection
 from ..audit import audit
-from ..auth import CurrentUser, create_session, current_user, destroy_session
+from ..auth import CurrentUser, create_session, current_user, destroy_session, session_client
 from ..db import get_conn, one
 from ..services.otp import issue_otp, normalize_identifier, verify_otp
 
@@ -31,7 +31,7 @@ def request_otp(body: OtpRequest, conn: Connection = Depends(get_conn, scope="fu
 
 
 @router.post("/verify")
-def verify(body: OtpVerify, response: Response, conn: Connection = Depends(get_conn, scope="function")):
+def verify(body: OtpVerify, request: Request, response: Response, conn: Connection = Depends(get_conn, scope="function")):
     ident = normalize_identifier(body.identifier)
     # The failed-attempt counter must persist even though we reject: commit before raising.
     if not ident or not re.fullmatch(r"\d{6}", body.code.strip()) or not verify_otp(conn, ident, body.code):
@@ -45,7 +45,9 @@ def verify(body: OtpVerify, response: Response, conn: Connection = Depends(get_c
     if not user["active"]:
         conn.commit()
         raise HTTPException(403, "This account is disabled. Contact HSP support.")
-    create_session(conn, response, user["id"], user["role"])
+    client = session_client(request)
+    destroy_session(conn, request, response)
+    create_session(conn, response, user["id"], user["role"], client=client)
     audit(conn, _Actor(user["id"], user["role"]), "auth.login", "user", user["id"])
     return {"role": user["role"]}
 

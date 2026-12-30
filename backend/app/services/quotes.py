@@ -7,8 +7,14 @@ from ..db import all_, one, run
 from ..errors import fail
 from ..notify import notify
 from .common import customer_owns, doc_number, upsert_customer
-from .partners import accrue_commission, attribution_for
-from .pricing import js_round, price_quote
+from .partners import (
+    accrue_commission,
+    attribution_for,
+    eligible_reseller_for_partner,
+    mark_lead_converted,
+    self_referral_verdict,
+)
+from .pricing import js_round, price_quote, reseller_unit_price
 
 
 def _to_paise(v: str | None):
@@ -59,14 +65,25 @@ def create_quote(conn: Connection, actor, *, customer: dict, lines: list[dict], 
         fail("Register this customer as your lead before quoting.")
     if partner_id and attr["partner_id"] != partner_id:
         fail("Your partner account is not active.")
+
+    quote_partner_id = partner_id or attr["partner_id"]
+    reseller_partner = eligible_reseller_for_partner(conn, quote_partner_id) if quote_partner_id else None
+    reseller_own_purchase = False
+    if reseller_partner:
+        cust_row = one(conn, "select * from customers where id = :id", id=cust["id"]) or cust
+        verdict = self_referral_verdict(conn, reseller_partner, cust_row)
+        reseller_own_purchase = bool(verdict.get("match")) and not bool(verdict.get("requires_review"))
+
     costs = costs_for(conn, [p["id"] for p in prods])
     priced_input = []
     for l in lines:
         p = by_sku[l["sku"].strip().upper()]
         if l["quantity"] < p["min_order_quantity"]:
             fail(f"{p['sku']} has a minimum order of {p['min_order_quantity']}.")
+        catalogue_price = p["price_paise"]
+        unit_price = reseller_unit_price(catalogue_price) if reseller_own_purchase else (l.get("unit_price_paise") or catalogue_price)
         priced_input.append({"product_id": p["id"], "quantity": l["quantity"],
-                             "unit_price_paise": l.get("unit_price_paise") or p["price_paise"],
+                             "unit_price_paise": unit_price,
                              "unit_cost_paise": costs.get(p["id"], p["cost_paise"]), "gst_rate_bps": p["gst_rate_bps"],
                              "branding": l.get("branding")})
     try:
@@ -147,8 +164,9 @@ def accept_quote(conn: Connection, user, number: str):
             u=l["unit_price_paise"], g=l["gst_rate_bps"])
     if q["partner_id"]:
         rate = js_round(q["commission_paise"] * 10_000 / q["subtotal_paise"])
-        accrue_commission(conn, order, rate)
-        run(conn, "update leads set status = 'converted' where partner_id = :p and customer_id = :c", p=q["partner_id"], c=q["customer_id"])
+        verdict = accrue_commission(conn, order, rate)
+        if not (verdict and verdict.get("match")):
+            mark_lead_converted(conn, q["customer_id"], q["partner_id"])
     run(conn, "update quotations set status = 'accepted' where id = :id", id=q["id"])
     audit(conn, user, "quote.accept", "quotation", q["id"], {"status": "sent"}, {"status": "accepted", "order": order["number"]})
     audit(conn, user, "order.create", "order", order["id"], None,

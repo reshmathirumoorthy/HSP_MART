@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { Product } from "@/data/products";
 import { ProductVisual } from "@/components/ProductVisual";
 import { trapTabKey } from "@/lib/focusTrap";
-import { productDisplayImageSrc, productOriginalImageSrc } from "@/lib/productImageSrc";
+import { productDisplayImageSrc } from "@/lib/productImageSrc";
 import styles from "./ProductGallery.module.css";
 
 type Props = {
@@ -90,7 +90,6 @@ export function ProductGallery({
             featured
             variant="gallery"
             sizes="(max-width: 960px) 100vw, 48vw"
-            useOriginalSrc
           />
         </div>
         <p className={styles.caption}>
@@ -118,7 +117,6 @@ export function ProductGallery({
             altSuffix={safeIndex === 0 ? imageAltSuffix : undefined}
             sizes="(max-width: 960px) 100vw, 52vw"
             priority
-            useOriginalSrc
           />
         </button>
         {multi ? (

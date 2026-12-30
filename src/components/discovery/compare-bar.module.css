@@ -1,0 +1,115 @@
+.compareSpacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.compareBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-compare);
+  padding: 0.9rem 0 calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--lux-line-strong);
+  background: var(--lux-espresso);
+  color: var(--lux-text);
+}
+
+.compareBarInner {
+  width: min(100% - 2.5rem, var(--max-width));
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 4rem;
+}
+
+.compareBarActions :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  padding: 0.55rem 1.25rem;
+  background: #B99352;
+  color: #160D08;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.compareBarActions :global(.btn:hover) {
+  background: #D8BC83;
+}
+
+.compareBarCopy { display: grid; gap: 0.15rem; }
+
+.compareBarLabel {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lux-champagne);
+}
+
+.compareBarMeta {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  color: var(--lux-ivory);
+}
+
+.compareBarActions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+.compareBarActions .pageCopy {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--lux-text-muted);
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.2rem;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid currentColor;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--lux-champagne);
+}
+
+.ghost:hover { color: var(--lux-ivory); }
+
+.compareLimit {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--lux-line);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: var(--lux-text-muted);
+}
+
+@media (max-width: 720px) {
+  .compareBar { padding: 0.7rem 0 calc(0.7rem + env(safe-area-inset-bottom, 0px)); }
+  .compareBarInner { flex-wrap: nowrap; gap: 0.75rem; padding-right: 0; padding-bottom: 0; }
+  .compareBarLabel { display: none; }
+  .compareBarMeta { font-size: 0.85rem; white-space: nowrap; }
+  .compareBarActions { flex-wrap: nowrap; gap: 0.5rem; }
+  .compareBarActions .pageCopy { display: none; }
+}

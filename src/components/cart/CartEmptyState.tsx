@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { products } from "@/data/products";
+import { ArrowRight } from "lucide-react";
 import { categories as categoryData } from "@/data/categories";
 import styles from "./CartEmptyState.module.css";
 
@@ -8,21 +9,30 @@ type Props = {
 };
 
 const EMPTY_CATEGORY_LABELS = [
+  "Gifting",
   "Stationery",
   "Office Essentials",
   "Desk & Accessories",
   "Writing Instruments",
   "Presentation",
-  "Gifting",
 ] as const;
 
 const CARD_COPY: Record<(typeof EMPTY_CATEGORY_LABELS)[number], string> = {
-  Stationery: "Notebooks, pads & paper",
-  "Office Essentials": "Everyday desk supplies",
-  "Desk & Accessories": "Organizers & clear workspaces",
-  "Writing Instruments": "Pens & writing sets",
-  Presentation: "Folders & meeting materials",
-  Gifting: "Thoughtful gifts & hampers",
+  Gifting: "Curated hampers & corporate gifts",
+  Stationery: "Notebooks, pads & fine paper",
+  "Office Essentials": "Distinguished desk supplies",
+  "Desk & Accessories": "Organisers & workspace accents",
+  "Writing Instruments": "Signature pens & writing sets",
+  Presentation: "Boards, folders & meeting tools",
+};
+
+const CARD_IMAGES: Record<(typeof EMPTY_CATEGORY_LABELS)[number], string> = {
+  Gifting: "/images/categories/category-gifts.jpg",
+  Stationery: "/images/categories/category-stationery-supplies.jpg",
+  "Office Essentials": "/images/categories/category-office.jpg",
+  "Desk & Accessories": "/images/categories/category-desk.jpg",
+  "Writing Instruments": "/images/categories/category-writing.jpg",
+  Presentation: "/images/categories/category-presentation.jpg",
 };
 
 export function CartEmptyState({ onShop }: Props) {
@@ -32,12 +42,11 @@ export function CartEmptyState({ onShop }: Props) {
 
   const categories = EMPTY_CATEGORY_LABELS.map((label) => {
     const slug = slugByLabel.get(label);
-    const heroProduct = products.find((product) => product.category === label);
     return {
       label,
       slug,
       blurb: CARD_COPY[label],
-      image: heroProduct?.images[0] ?? null,
+      image: CARD_IMAGES[label],
     };
   }).filter((category) => category.slug);
 
@@ -47,11 +56,11 @@ export function CartEmptyState({ onShop }: Props) {
         <span className={styles.iconRing} aria-hidden="true">
           <svg
             viewBox="0 0 24 24"
-            width="34"
-            height="34"
+            width="28"
+            height="28"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
+            strokeWidth="1.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -59,17 +68,29 @@ export function CartEmptyState({ onShop }: Props) {
             <path d="M9 10.5V6.5a3 3 0 0 1 6 0v4" />
           </svg>
         </span>
-        <h2 className={styles.title}>Your cart is waiting.</h2>
+        <p className={styles.eyebrow}>Curated Selection</p>
+        <h2 className={styles.title}>Your cart is currently empty.</h2>
         <p className={styles.copy}>
-          Discover everyday essentials, stationery and thoughtful gifts.
+          Explore bespoke corporate hampers, executive stationery, and office essentials crafted for lasting impressions.
         </p>
-        <Link href="/products" className={`btn btn--dark ${styles.cta}`} onClick={onShop}>
-          Explore Products
-        </Link>
+        <div className={styles.ctaRow}>
+          <Link href="/products" className={styles.cta} onClick={onShop}>
+            Explore Catalogue
+            <ArrowRight size={15} aria-hidden />
+          </Link>
+          <Link href="/bulk-quote" className={styles.ctaSecondary} onClick={onShop}>
+            Request Bulk Quote
+          </Link>
+        </div>
       </div>
 
       <div className={styles.browse}>
-        <p className={styles.browseLabel}>Explore our collections</p>
+        <div className={styles.browseHead}>
+          <p className={styles.browseLabel}>Explore by department</p>
+          <Link href="/products" className={styles.browseAll} onClick={onShop}>
+            View all <ArrowRight size={13} aria-hidden />
+          </Link>
+        </div>
         <ul className={styles.categories}>
           {categories.map((category) => (
             <li key={category.slug}>
@@ -79,12 +100,14 @@ export function CartEmptyState({ onShop }: Props) {
                 onClick={onShop}
               >
                 <span className={styles.categoryVisual} aria-hidden="true">
-                  {category.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- local catalogue asset
-                    <img src={category.image} alt="" loading="lazy" />
-                  ) : (
-                    <span className={styles.categoryVisualFallback} />
-                  )}
+                  <Image
+                    src={category.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 45vw, 240px"
+                    className={styles.categoryImage}
+                  />
+                  <span className={styles.categoryOverlay} />
                 </span>
                 <span className={styles.categoryBody}>
                   <span className={styles.categoryName}>{category.label}</span>

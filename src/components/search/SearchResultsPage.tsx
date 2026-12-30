@@ -10,6 +10,7 @@ import { ProductSearch } from "@/components/ProductSearch";
 import { ProductGrid } from "@/components/ProductGrid";
 import { EmptyState } from "@/components/EmptyState";
 import { RecentlyViewed } from "@/components/discovery/RecentlyViewed";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./SearchResultsPage.module.css";
 
 const DEBOUNCE_MS = 280;
@@ -104,32 +105,31 @@ export function SearchResultsPage() {
 
   return (
     <div className={styles.page} data-nav-surface="light">
-      <header className={`shell ${styles.header}`}>
-        <p className={styles.eyebrow}>Search</p>
-        {trimmed ? (
-          <>
-            <h1 className={styles.title}>
-              Results for <span>&ldquo;{trimmed}&rdquo;</span>
-            </h1>
-            <p className={styles.count}>{countLabel}</p>
-          </>
-        ) : (
-          <>
-            <h1 className={styles.title}>Search products</h1>
-            <p className={styles.lead}>
-              Find stationery, desk essentials, gifts and custom pieces by name,
-              SKU, or category.
-            </p>
-          </>
-        )}
+      <PageHero
+        eyebrow="Search"
+        title={
+          trimmed ? (
+            <>
+              Results for <span className={styles.query}>&ldquo;{trimmed}&rdquo;</span>
+            </>
+          ) : (
+            "Search products"
+          )
+        }
+        lead={
+          trimmed
+            ? countLabel
+            : "Find stationery, desk essentials, gifts and custom pieces by name, SKU, or category."
+        }
+        compact
+      />
 
-        <div className={styles.searchBar}>
-          <ProductSearch
-            value={inputValue}
-            onChange={handleInputChange}
-            onSubmit={commitSearch}
-          />
-        </div>
+      <div className={`shell ${styles.controlDeck}`}>
+        <ProductSearch
+          value={inputValue}
+          onChange={handleInputChange}
+          onSubmit={commitSearch}
+        />
 
         {trimmed && results.length > 0 ? (
           <p className={styles.refine}>
@@ -140,7 +140,7 @@ export function SearchResultsPage() {
             filter, sort, and browse by category
           </p>
         ) : null}
-      </header>
+      </div>
 
       <div className={`shell ${styles.body}`}>
         {!trimmed ? (

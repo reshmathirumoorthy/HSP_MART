@@ -1,37 +1,65 @@
 .page {
-  background: var(--color-ivory);
-  padding: clamp(1.75rem, 4vw, 2.75rem) 0 var(--space-9);
+  background: var(--color-cream);
+  padding: clamp(2.25rem, 5vw, 4rem) 0 clamp(3.5rem, 6vw, 5.5rem);
   min-height: 60vh;
+  color: var(--text-primary);
 }
 
 .inner {
   display: grid;
-  gap: 2.5rem;
-  max-width: 42rem;
+  width: min(100%, 84rem);
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  gap: clamp(2.25rem, 4vw, 3.5rem);
+  box-sizing: border-box;
 }
 
 .header {
   display: grid;
-  gap: 0.85rem;
-  padding-bottom: 1.5rem;
+  gap: 1rem;
+  padding: 0 0 clamp(1.5rem, 3vw, 2.5rem);
   border-bottom: 1px solid var(--border);
+  max-width: none;
+}
+
+.header > * {
+  min-width: 0;
+}
+
+.header :global(.h1) {
+  font-family: var(--font-display);
+  color: var(--color-brand-dark);
+  letter-spacing: -0.02em;
 }
 
 .lead {
   color: var(--text-secondary);
-  max-width: 36rem;
+  max-width: 42rem;
+  font-size: 1.06rem;
+  line-height: 1.75;
 }
 
 .section {
   display: grid;
-  gap: 0.85rem;
+  gap: 1rem;
+}
+
+.section > * {
+  min-width: 0;
+}
+
+.section + .section {
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--border);
 }
 
 .section h2 {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-size: clamp(1.7rem, 2.8vw, 2.4rem);
   line-height: 1.15;
-  font-weight: var(--display-weight);
+  font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--color-brand-dark);
   font-stretch: var(--display-stretch);
@@ -40,32 +68,55 @@
 .section p,
 .section li {
   color: var(--text-secondary);
-  line-height: 1.65;
+  line-height: 1.75;
+  font-size: 1rem;
+}
+
+.section > p {
+  margin: 0;
+  max-width: 46rem;
 }
 
 .list {
   display: grid;
-  gap: 0.55rem;
+  gap: 0.6rem;
   padding-left: 1.1rem;
   list-style: disc;
+  max-width: 48rem;
 }
 
 .services {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.5vw, 1.25rem);
+  margin-top: 0.25rem;
+  align-items: stretch;
 }
 
 .service {
   display: grid;
-  gap: 0.35rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--border);
+  gap: 0.7rem;
+  align-content: start;
+  height: 100%;
+  padding: clamp(1.25rem, 2vw, 1.65rem);
+  border: 1px solid var(--border);
+  background: var(--color-white);
 }
 
 .service h3 {
-  font-size: 1rem;
-  font-weight: 600;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.2;
   color: var(--color-brand-dark);
+}
+
+.service p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
 }
 
 .faqList {
@@ -145,7 +196,7 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+  gap: 0.85rem 1rem;
   padding-top: 0.5rem;
 }
 
@@ -167,7 +218,7 @@
 .contactForm {
   display: grid;
   gap: 1rem;
-  max-width: 28rem;
+  max-width: 32rem;
 }
 
 .field {
@@ -237,4 +288,38 @@
   border-color: color-mix(in srgb, var(--color-luxury-red) 35%, var(--border));
   background: color-mix(in srgb, var(--color-luxury-red) 8%, var(--surface-elevated));
   color: var(--color-luxury-red);
+}
+
+@media (min-width: 900px) {
+  .header {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .lead {
+    justify-self: end;
+  }
+
+  .section {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    align-items: start;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .section:has(.services) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section:has(.services) h2 {
+    max-width: 46rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .services { grid-template-columns: 1fr; }
+  .service { padding: 1.2rem 1rem; }
 }

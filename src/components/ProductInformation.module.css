@@ -1,100 +1,59 @@
 .section {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
   align-items: start;
-  gap: 2rem clamp(2rem, 6vw, 5.5rem);
-  padding: 2.25rem 0 1.25rem;
-  border-top: 1px solid var(--border);
+  gap: 2rem clamp(2rem, 5vw, 4.5rem);
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .block {
   display: grid;
-  gap: 0.9rem;
-  max-width: 40rem;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .heading {
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-overline);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-brand);
-  padding-bottom: 0.7rem;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-text);
 }
 
 .copy {
   display: grid;
-  gap: 0.9rem;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.02rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
-  max-width: 36rem;
-}
-
-.specs {
-  display: grid;
-  gap: 0;
-}
-
-.specRow {
-  display: grid;
-  grid-template-columns: 10rem 1fr;
   gap: 1rem;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.specRow dt {
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.specRow dd {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 0.95rem;
-  color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--color-text-secondary);
 }
 
-@media (max-width: 640px) {
-  .section {
-    padding-top: 1.75rem;
-  }
+.copy p { margin: 0; }
 
-  .specRow {
-    grid-template-columns: 1fr;
-    gap: 0.3rem;
-  }
-}
-
-.copy p {
-  margin: 0;
-}
-
-.listBlock {
-  display: grid;
-  gap: 0.5rem;
-}
+.listBlock { display: grid; gap: 0.6rem; }
 
 .listTitle {
-  font-weight: 600;
-  color: var(--text-primary);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
 .list {
+  display: grid;
+  gap: 0.55rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 0.55rem;
 }
 
 .list li {
@@ -106,30 +65,65 @@
   content: "";
   position: absolute;
   left: 0.15rem;
-  top: 0.62em;
+  top: 0.65em;
   width: 0.45rem;
   height: 0.45rem;
-  border-radius: 50%;
-  background: var(--color-gold);
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+
+.specs { display: grid; }
+
+.specRow {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.specRow dt {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.specRow dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  color: var(--color-text);
 }
 
 .aside {
-  padding: 1.5rem 1.6rem 0.6rem;
-  border-radius: var(--radius-lg);
-  background: var(--color-white);
-  border: 1px solid var(--hairline);
+  padding: 1.5rem;
+  border: 1px solid var(--lux-line);
+  background: var(--lux-chocolate);
+  color: var(--lux-text);
 }
 
-.aside .specRow:last-child {
-  border-bottom: 0;
+.aside .heading {
+  color: var(--lux-ivory);
+  border-bottom-color: var(--lux-line);
 }
 
-.aside .specRow {
-  grid-template-columns: 8.5rem 1fr;
-}
+.aside .specRow { border-bottom-color: var(--lux-line); }
+.aside .specRow:last-child { border-bottom: 0; }
+.aside .specRow dt { color: var(--lux-text-muted); }
+.aside .specRow dd { color: var(--lux-ivory); }
+.aside .specRow { grid-template-columns: 7.5rem minmax(0, 1fr); }
 
 @media (max-width: 900px) {
-  .section {
-    grid-template-columns: 1fr;
+  .section { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .specRow,
+  .aside .specRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
   }
 }

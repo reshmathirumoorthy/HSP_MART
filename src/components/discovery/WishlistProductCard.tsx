@@ -79,6 +79,13 @@ export function WishlistProductCard({
           </Link>
         </h3>
 
+        <p
+          className={`${styles.availability} ${inStock ? styles.availabilityIn : styles.availabilityOut}`}
+        >
+          <span className={styles.availabilityDot} aria-hidden="true" />
+          {inStock ? "In stock" : "Out of stock"}
+        </p>
+
         <div className={styles.priceRow}>
           <p className={styles.price}>
             {productPriceLabel(product)}

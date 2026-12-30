@@ -8,7 +8,12 @@
  */
 import type { CompanyInfo } from "@/types/company";
 import type { CatalogueNavCategory, ProductCategory } from "@/types/category";
-import type { Product, ProductCategorySlug } from "@/types/product";
+import type {
+  Product,
+  ProductCategorySlug,
+  ProductTone,
+  ProductVisualKind,
+} from "@/types/product";
 import type { AboutContent, Announcement, CommerceSettings, Faq, HomeContent, Navigation, SiteContent } from "@/types/site";
 
 export type SiteData = { version: string; products: Product[]; content: SiteContent };
@@ -35,6 +40,40 @@ const assign = <T extends object>(target: T, next: T) => {
   Object.assign(target, next);
 };
 
+const TONES: readonly ProductTone[] = ["sand", "stone", "clay", "olive", "charcoal", "taupe"];
+const VISUALS: readonly ProductVisualKind[] = ["organizer", "notebook", "folder", "tumbler", "kit", "pen"];
+
+/**
+ * Admin-created products can omit frontend-only presentation fields. Fill safe defaults at the
+ * boundary so every consumer sees the full Product shape (and spreads like `...product.tags` work).
+ */
+function normalizeProduct(product: Product): Product {
+  const raw = product as Product & {
+    tags?: unknown;
+    featured?: unknown;
+    tone?: unknown;
+    visual?: unknown;
+    images?: unknown;
+  };
+
+  return {
+    ...product,
+    tags: Array.isArray(raw.tags)
+      ? raw.tags.filter((tag): tag is string => typeof tag === "string")
+      : [],
+    featured: Boolean(raw.featured),
+    tone: typeof raw.tone === "string" && TONES.includes(raw.tone as ProductTone)
+      ? (raw.tone as ProductTone)
+      : "sand",
+    visual: typeof raw.visual === "string" && VISUALS.includes(raw.visual as ProductVisualKind)
+      ? (raw.visual as ProductVisualKind)
+      : "kit",
+    images: Array.isArray(raw.images)
+      ? raw.images.filter((image): image is string => typeof image === "string")
+      : [],
+  };
+}
+
 export function siteDataVersion() {
   return currentVersion;
 }
@@ -43,8 +82,9 @@ export function siteDataVersion() {
 export function applySiteData(data: SiteData) {
   if (!data || data.version === currentVersion) return;
   const c = data.content;
-  replace(products, data.products);
-  replace(previewProducts, data.products.filter((p) => Boolean(p.layout)));
+  const nextProducts = data.products.map(normalizeProduct);
+  replace(products, nextProducts);
+  replace(previewProducts, nextProducts.filter((p) => Boolean(p.layout)));
   replace(categories, c.categories);
   replace(productCategories, [
     { slug: "all", label: "All Products" },

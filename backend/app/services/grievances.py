@@ -1,12 +1,16 @@
 """Customer grievances (Blueprint §1): HSP is accountable, the selling partner assists, the supplier resolves
 supply defects. Every step is audited; partners and suppliers only see grievances on their own orders/POs."""
 from datetime import datetime, timedelta, timezone
+import logging
+from fastapi import HTTPException
 from sqlalchemy import Connection
 from ..audit import audit
 from ..db import all_, one, run
 from ..errors import fail
 from .common import STAFF_ROLES, customer_owns, doc_number, is_uuid, partner_for_user, supplier_for_user
 from .notifications import notify_customer_of_order
+
+log = logging.getLogger("hsp.grievances")
 
 CATEGORIES = ("damaged", "missing", "wrong_item", "quality", "delay", "billing", "other")
 RESOLUTION_SLA_DAYS = 3
@@ -112,7 +116,18 @@ SELECT = """select g.id::text, g.number, g.category, g.description, g.status, g.
             left join credit_notes cn on cn.id = g.credit_note_id"""
 
 
+def _ensure_grievances_table(conn: Connection):
+    row = one(conn, "select to_regclass('public.grievances') is not null as ok")
+    if not row or not row["ok"]:
+        log.error("Complaints list unavailable: public.grievances not found.")
+        raise HTTPException(
+            503,
+            "Complaints are temporarily unavailable because the database is not fully set up.",
+        )
+
+
 def for_admin(conn: Connection, status: str | None = None):
+    _ensure_grievances_table(conn)
     if status == "active":
         return all_(conn, SELECT + " where g.status in ('open','with_supplier') order by g.due_at")
     if status:

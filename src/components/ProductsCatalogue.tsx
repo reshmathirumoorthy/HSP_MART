@@ -26,6 +26,7 @@ import { ProductSort } from "@/components/ProductSort";
 import { ProductGrid } from "@/components/ProductGrid";
 import { EmptyProductState } from "@/components/EmptyProductState";
 import { trapTabKey } from "@/lib/focusTrap";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./ProductsCatalogue.module.css";
 
 const PAGE_SIZE = 24;
@@ -236,61 +237,78 @@ export function ProductsCatalogue({ initialFilters }: Props) {
     updateFilters({ search: next });
   };
 
-  const bannerImage =
-    filters.category === "gifts"
-      ? "/images/categories/category-gifts.jpg"
-      : filters.category === "stationery"
-        ? "/images/products/note-book-set-main.png"
-        : filters.category === "desk"
-          ? "/images/products/wooden-organiser.png"
-          : filters.category === "office"
-            ? "/images/products/magazine-holder-main.jpg"
-            : filters.category === "writing"
-              ? "/images/products/parker-vector-pen-main.jpg"
-              : filters.category === "presentation"
-                ? "/images/products/presentation-folder.jpg"
-                : "/images/products/wooden-organiser.png";
+  const isCorporateGifting =
+    filters.category === "gifts" && filters.subcategory === "Corporate Gifting";
+
+  const bannerImage = isCorporateGifting
+    ? "/images/heroes/hero-corporate-gifts.jpg"
+    : filters.category === "gifts"
+      ? "/images/heroes/hero-gifting-celebration.jpg"
+      : filters.category === "presentation"
+        ? "/images/heroes/hero-boards-presentation.jpg"
+        : filters.category === "stationery"
+          ? "/images/categories/category-stationery-supplies.jpg"
+          : filters.category === "desk"
+            ? "/images/categories/category-desk.jpg"
+            : filters.category === "office"
+              ? "/images/categories/category-office.jpg"
+              : filters.category === "writing"
+                ? "/images/categories/category-writing.jpg"
+                : filters.category === "custom"
+                  ? "/images/categories/category-custom.jpg"
+                  : "/images/heroes/hero-products-collection.jpg";
+
+  const bannerAlt = isCorporateGifting
+    ? "Bespoke corporate gift hampers, champagne-gold satin ribbons, and executive stationery"
+    : filters.category === "gifts"
+      ? "Luxury celebration gift boxes, roses, champagne flutes, and artisanal pralines"
+      : filters.category === "presentation"
+        ? "Executive boardroom featuring frameless glass and walnut magnetic presentation boards"
+        : "Curated executive stationery collection with leather notebooks, fountain pens, and desk accessories";
 
   return (
-    <div className={styles.page} data-nav-surface="light">
-      <header className={styles.banner}>
-        <Image
-          src={bannerImage}
-          alt=""
-          fill
-          sizes="100vw"
-          className={styles.bannerPhoto}
-          priority
-        />
-        <div className={styles.bannerScrim} aria-hidden />
-        <div className={`shell ${styles.header}`}>
-          <div className={styles.headerCopy}>
-            <h1 className={styles.title}>{headerTitle}</h1>
-            <p className={styles.lead}>{headerLead}</p>
+    <div className={styles.page} data-nav-surface="dark" data-products-canvas="dark">
+      <PageHero
+        eyebrow="The Collection"
+        title={headerTitle}
+        lead={headerLead}
+        meta={<span aria-live="polite">{countLabel}</span>}
+        aside={
+          <div className={styles.heroPlate}>
+            <div className={styles.heroPlateMedia}>
+              <Image
+                src={bannerImage}
+                alt={bannerAlt}
+                fill
+                sizes="(max-width: 900px) 100vw, 40vw"
+                className={styles.heroPlateImage}
+                priority
+              />
+            </div>
+            <p className={styles.heroPlateCaption}>HSP Mart · Curated catalogue</p>
           </div>
-          <p className={styles.headerCount} aria-live="polite">
-            {countLabel}
-          </p>
-        </div>
-      </header>
+        }
+      />
 
       <div className={`shell ${styles.body}`}>
-        <div className={styles.categoryBar}>
-          <CategoryNav
-            value={filters.category}
-            onChange={(category: ProductCategorySlug) =>
-              updateFilters({ category })
-            }
+        <div className={styles.categoryRail}>
+          <div className={styles.categoryBar}>
+            <CategoryNav
+              value={filters.category}
+              onChange={(category: ProductCategorySlug) =>
+                updateFilters({ category })
+              }
+            />
+          </div>
+          <SubcategoryNav
+            options={subcategories}
+            value={filters.subcategory}
+            onChange={(subcategory) => updateFilters({ subcategory })}
           />
         </div>
 
-        <SubcategoryNav
-          options={subcategories}
-          value={filters.subcategory}
-          onChange={(subcategory) => updateFilters({ subcategory })}
-        />
-
-        <div className={styles.toolbar}>
+        <div className={styles.controlDeck}>
+          <div className={styles.toolbar}>
           <div className={styles.toolbarLeft}>
             <div className={styles.countBlock}>
               <p className={styles.count} aria-live="polite">
@@ -349,6 +367,7 @@ export function ProductsCatalogue({ initialFilters }: Props) {
             </button>
           </div>
         ) : null}
+        </div>
 
         <div
           className={styles.results}
@@ -372,7 +391,7 @@ export function ProductsCatalogue({ initialFilters }: Props) {
                 {remaining > 0 ? (
                   <button
                     type="button"
-                    className="btn btn--outline"
+                    className={styles.loadMoreBtn}
                     onClick={() =>
                       setPage({ key: filterKey, count: visibleCount + PAGE_SIZE })
                     }
@@ -427,14 +446,14 @@ export function ProductsCatalogue({ initialFilters }: Props) {
             <div className={styles.sheetFooter}>
               <button
                 type="button"
-                className={`btn btn--outline ${styles.sheetReset}`}
+                className={styles.sheetReset}
                 onClick={() => setFilters(defaultFilterState)}
               >
                 Clear All
               </button>
               <button
                 type="button"
-                className={`btn btn--forest ${styles.sheetApply}`}
+                className={styles.sheetApply}
                 onClick={() => setSheet(null)}
               >
                 Apply Filters · {results.length}

@@ -28,6 +28,7 @@ import type { SceneBox, SceneItem } from "./hamperScene";
 import { webglAvailable } from "./webgl";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./HamperBuilder.module.css";
 
 const noopSubscribe = () => () => {};
@@ -165,24 +166,47 @@ export function HamperBuilder({
     : 0;
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Build your own hamper</p>
-        <h1 className={styles.title}>Choose a box, then fill it</h1>
-        <p className={styles.copy}>
-          Every product is measured, so we only let you add what really fits.
-          Sizes are length × breadth × height.
-        </p>
-      </header>
+    <div className={styles.page} data-nav-surface="light">
+      <PageHero
+        eyebrow="Bespoke Hamper Atelier"
+        title="Choose a box, then fill it"
+        lead="Every product is measured, so we only let you add what really fits. Sizes are length × breadth × height."
+        aside={
+          <div className={styles.heroAside}>
+            <p className={styles.heroAsideLabel}>Precision packing</p>
+            <ul className={styles.heroAsideList}>
+              <li>True millimetre fit verification for every vessel</li>
+              <li>Real-time fill volume &amp; load weight indicators</li>
+              <li>Interactive 2D &amp; 3D layout preview before checkout</li>
+            </ul>
+          </div>
+        }
+      />
 
+      <div className={styles.body}>
       <section aria-labelledby="box-heading" className={styles.section}>
-        <h2 id="box-heading" className={styles.h2}>
-          1. Hamper box
-        </h2>
+        <div className={styles.sectionHeader}>
+          <p className={styles.stepEyebrow}>Step 01 · Vessel selection</p>
+          <h2 id="box-heading" className={styles.h2}>
+            1. Hamper box
+          </h2>
+        </div>
         {boxes.length === 0 ? (
-          <p className={styles.muted}>
-            No hamper boxes are available right now.
-          </p>
+          <div className={styles.emptyCard}>
+            <p className={styles.emptyEyebrow}>Bespoke curation</p>
+            <h3 className={styles.emptyTitle}>No hamper boxes are available right now.</h3>
+            <p className={styles.emptyCopy}>
+              Our live hamper vessel inventory is currently refreshing. Explore our ready-to-dispatch Signature Hampers or request a bespoke corporate hamper curated by our atelier team.
+            </p>
+            <div className={styles.emptyActions}>
+              <Link href="/products?category=gifts" className={styles.emptyPrimary}>
+                Explore Signature Hampers
+              </Link>
+              <Link href="/bulk-quote" className={styles.emptySecondary}>
+                Request Custom Hamper Quote
+              </Link>
+            </div>
+          </div>
         ) : (
           <div
             className={styles.boxes}
@@ -344,6 +368,7 @@ export function HamperBuilder({
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

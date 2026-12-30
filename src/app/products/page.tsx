@@ -76,14 +76,29 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={breadcrumbJsonLd(jsonLdTrail.map((b) => ({ name: b.label, url: b.href ? `${siteUrl()}${b.href}` : undefined })))} />
       {breadcrumbTrail.length > 0 ? (
-        <div className="shell" style={{ paddingTop: "1rem" }}>
-          <ProductBreadcrumb items={breadcrumbTrail} />
+        <div
+          style={{
+            background: "var(--lux-espresso, #160D08)",
+            borderBottom: "1px solid rgba(185, 147, 82, 0.18)",
+          }}
+        >
+          <div
+            style={{
+              width: "min(100% - 2.5rem, var(--max-width))",
+              marginInline: "auto",
+              paddingTop: "1rem",
+              paddingBottom: "0.1rem",
+              color: "#C9BBA7",
+            }}
+          >
+            <ProductBreadcrumb items={breadcrumbTrail} />
+          </div>
         </div>
       ) : null}
       <Suspense
         fallback={
-          <div className="shell" data-nav-surface="light" style={{ paddingTop: "2.5rem" }}>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.95rem" }}>
+          <div style={{ minHeight: "70vh", background: "var(--lux-espresso, #160D08)", color: "#C9BBA7", padding: "3rem 1.5rem" }}>
+            <p style={{ width: "min(100%, var(--max-width))", marginInline: "auto", fontSize: "0.95rem" }}>
               Loading products…
             </p>
           </div>

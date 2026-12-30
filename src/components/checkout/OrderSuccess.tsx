@@ -5,6 +5,7 @@ import {
   customizationDetails,
   formatCustomizationSummary,
 } from "@/components/customization/customization.utils";
+import { PageHero } from "@/components/internal/EditorialPage";
 import styles from "./OrderSuccess.module.css";
 
 type Props = {
@@ -14,15 +15,12 @@ type Props = {
 export function OrderSuccess({ order }: Props) {
   return (
     <div className={styles.success} data-nav-surface="light">
-      <div>
-        <p className={styles.label}>Order demo complete</p>
-        <h1 className={styles.title}>Order received</h1>
-      </div>
-
-      <p className={styles.copy}>
-        Thank you for shopping with HSP Mart. Your order has been recorded for
-        this frontend demonstration only.
-      </p>
+      <PageHero
+        eyebrow="Order demo complete"
+        title="Order received"
+        lead="Thank you for shopping with HSP Mart. Your order has been recorded for this frontend demonstration only."
+        compact
+      />
 
       <div className={styles.panel}>
         <p className={styles.refLabel}>Order reference</p>

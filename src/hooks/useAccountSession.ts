@@ -20,6 +20,15 @@ export function fetchSession(force = false): Promise<SessionUser | null> {
 }
 
 /**
+ * A sign-out clears the cookie on the server, so the cached answer above is no longer valid.
+ * Marking it empty makes the next navigation re-check /api/auth/me instead of replaying the user.
+ */
+export function resetSessionCache() {
+  pending = null;
+  lastKnown = null;
+}
+
+/**
  * Sign-in and sign-out finish with a client-side navigation that keeps the root layout (and these
  * providers) mounted, so the session is re-checked after navigation whenever it may have changed.
  */

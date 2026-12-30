@@ -1,50 +1,151 @@
 .empty {
   display: grid;
-  gap: 0.85rem;
+  gap: 0.9rem;
   justify-items: start;
-  max-width: 30rem;
-  padding: 1.75rem 0 2.25rem;
+  max-width: 34rem;
+  padding: 2rem 0 2.5rem;
 }
 
 .compact {
-  padding: 1.4rem 1.45rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface-elevated) 90%, var(--color-sage));
+  padding: 1.5rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: #FBF7F1;
 }
 
 .label {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: var(--text-overline);
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-brand);
+  color: var(--gold);
 }
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.85rem, 3.5vw, 2.45rem);
-  font-weight: var(--display-weight);
-  line-height: 1.1;
+  font-family: "Bodoni Moda", Didot, "Bodoni 72", Georgia, serif;
+  font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+  font-weight: 500;
+  line-height: 1.08;
   letter-spacing: -0.02em;
-  color: var(--color-text);
-  font-stretch: var(--display-stretch);
+  color: #1C1410;
+  text-wrap: balance;
 }
 
 .copy {
   margin: 0;
-  color: var(--text-secondary);
+  color: #6A6158;
   font-family: var(--font-sans);
-  font-size: 0.98rem;
-  line-height: 1.6;
+  font-size: 0.96rem;
+  line-height: 1.75;
+  max-width: 30rem;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.4rem;
+  gap: 0.85rem 1.25rem;
+  margin-top: 0.5rem;
+  align-items: center;
+}
+
+.actions :global(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0;
+  border: 1px solid #160D08;
+  min-height: 2.95rem;
+  padding: 0.8rem 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.actions :global(.btn--primary) {
+  background: #1C1410;
+  border-color: #1C1410;
+  color: #F6F0E4;
+}
+
+.actions :global(.btn--primary:hover) {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #160D08;
+}
+
+.actions :global(.btn--ghost) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #A89A86;
+  color: #5A4D40;
+  padding-left: 0;
+  padding-right: 0;
+  min-height: auto;
+}
+
+.actions :global(.btn--ghost:hover) {
+  color: #1C1410;
+  border-bottom-color: var(--gold);
+}
+
+/* Dark luxury surface overrides (scoped strictly to Account & Wishlist dark pages) */
+:global([data-account-surface="dark"]) .compact,
+:global([data-wishlist-surface="dark"]) .compact {
+  border: 1px solid var(--lux-line);
+  border-top: 2px solid var(--lux-gold);
+  background: linear-gradient(180deg, #21150E 0%, #1A100A 100%);
+}
+
+:global([data-account-surface="dark"]) .label,
+:global([data-wishlist-surface="dark"]) .label {
+  color: var(--lux-champagne);
+}
+
+:global([data-account-surface="dark"]) .title,
+:global([data-wishlist-surface="dark"]) .title {
+  color: var(--lux-ivory);
+}
+
+:global([data-account-surface="dark"]) .copy,
+:global([data-wishlist-surface="dark"]) .copy {
+  color: var(--lux-text-muted);
+}
+
+:global([data-account-surface="dark"]) .actions :global(.btn--primary),
+:global([data-account-surface="dark"]) .actions :global(.btn--dark),
+:global([data-wishlist-surface="dark"]) .actions :global(.btn--primary),
+:global([data-wishlist-surface="dark"]) .actions :global(.btn--dark) {
+  background: var(--lux-gold);
+  border-color: var(--lux-gold);
+  color: var(--lux-espresso);
+}
+
+:global([data-account-surface="dark"]) .actions :global(.btn--primary:hover),
+:global([data-account-surface="dark"]) .actions :global(.btn--dark:hover),
+:global([data-wishlist-surface="dark"]) .actions :global(.btn--primary:hover),
+:global([data-wishlist-surface="dark"]) .actions :global(.btn--dark:hover) {
+  background: var(--lux-champagne);
+  border-color: var(--lux-champagne);
+  color: var(--lux-espresso);
+}
+
+:global([data-account-surface="dark"]) .actions :global(.btn--ghost),
+:global([data-wishlist-surface="dark"]) .actions :global(.btn--ghost) {
+  border-bottom-color: var(--lux-line-strong);
+  color: var(--lux-champagne);
+}
+
+:global([data-account-surface="dark"]) .actions :global(.btn--ghost:hover),
+:global([data-wishlist-surface="dark"]) .actions :global(.btn--ghost:hover) {
+  color: var(--lux-ivory);
+  border-bottom-color: var(--lux-champagne);
 }

@@ -1,13 +1,19 @@
-import { defineConfig, devices } from "@playwright/test";
+﻿import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
-export const E2E_BASE_URL = `http://localhost:${PORT}`;
+export const E2E_BASE_URL = `http://127.0.0.1:${PORT}`;
 const API_PORT = 8100;
 export const ADMIN_PORT = 5174;
 export const E2E_REVALIDATE_SECRET = "e2e-revalidate-secret-0123456789";
 const E2E_SESSION_SECRET = "e2e-only-secret-e2e-only-secret-0123456789";
 export const TEST_DATABASE_URL =
-  process.env.TEST_DATABASE_URL ?? "postgres://localhost:5432/hsp_giftos_test";
+  process.env.TEST_DATABASE_URL ?? "postgres://127.0.0.1:5432/hsp_giftos_test";
+
+// Fail fast instead of silently letting an E2E run reset or write to a production/development database.
+const TEST_DB_NAME = new URL(TEST_DATABASE_URL).pathname.replace(/^\//, "");
+if (!/^(?:hsp_giftos_test(?:_ci(?:_[0-9]{1,6})?|_local(?:_[a-f0-9]{1,12})?)?|hsp_mart_release_verify_20261229)$/.test(TEST_DB_NAME)) {
+  throw new Error(`Refusing E2E run against non-disposable database '${TEST_DB_NAME}'. Set TEST_DATABASE_URL to an approved disposable test database.`);
+}
 
 export const E2E_WEBHOOK_SECRET = "e2e-razorpay-webhook-secret";
 export const E2E_CRON_SECRET = "e2e-cron-secret-value";
@@ -36,7 +42,7 @@ export default defineConfig({
   timeout: 60_000,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://127.0.0.1:${PORT}`,
     headless: true,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
@@ -46,9 +52,9 @@ export default defineConfig({
   // FastAPI owns all data and business rules; Next.js renders the UI and forwards /api/* to it.
   webServer: [
     {
-      command: `uv run --project backend uvicorn app.main:app --app-dir backend --port ${API_PORT} --timeout-keep-alive 75`,
-      url: `http://localhost:${API_PORT}/api/health`,
-      reuseExistingServer: false,
+      command: process.env.E2E_API_COMMAND ?? `uv run --project backend uvicorn app.main:app --app-dir backend --port ${API_PORT} --timeout-keep-alive 75`,
+      url: `http://127.0.0.1:${API_PORT}/api/health`,
+      reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
       timeout: 120_000,
       env: {
         DATABASE_URL: TEST_DATABASE_URL,
@@ -57,26 +63,27 @@ export default defineConfig({
         RAZORPAY_WEBHOOK_SECRET: E2E_WEBHOOK_SECRET,
         RETURN_WINDOW_DAYS: "0",
         CRON_SECRET: E2E_CRON_SECRET,
+        RESELLER_INVOICE_DEMO_MODE: "1",
         UPLOAD_DIR: "../.uploads-e2e",
-        NEXT_REVALIDATE_URL: `http://localhost:${PORT}/revalidate`,
+        NEXT_REVALIDATE_URL: `http://127.0.0.1:${PORT}/revalidate`,
         REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
       },
     },
     {
       // React admin portal (Vite), proxying /api to the same FastAPI instance.
       command: `npm --prefix admin run dev -- --port ${ADMIN_PORT} --strictPort`,
-      url: `http://localhost:${ADMIN_PORT}`,
-      reuseExistingServer: false,
+      url: `http://127.0.0.1:${ADMIN_PORT}`,
+      reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
       timeout: 120_000,
-      env: { API_URL: `http://localhost:${API_PORT}`, STOREFRONT_URL: `http://localhost:${PORT}` },
+      env: { API_URL: `http://127.0.0.1:${API_PORT}`, STOREFRONT_URL: `http://127.0.0.1:${PORT}` },
     },
     {
       command: NEXT_COMMAND,
-      url: `http://localhost:${PORT}/images/hsp-mart-logo.png`,
-      reuseExistingServer: false,
+      url: `http://127.0.0.1:${PORT}/images/hsp-mart-logo.png`,
+      reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
       timeout: process.env.E2E_PROD === "1" ? 600_000 : 180_000,
       env: {
-        BACKEND_URL: `http://localhost:${API_PORT}`,
+        BACKEND_URL: `http://127.0.0.1:${API_PORT}`,
         ADMIN_APP_URL: `http://localhost:${ADMIN_PORT}`,
         SESSION_SECRET: E2E_SESSION_SECRET,
         REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,

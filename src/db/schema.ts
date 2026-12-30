@@ -6,6 +6,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
   json,
@@ -35,6 +36,7 @@ export const roleEnum = pgEnum("role", [
   "associate",
   "franchise",
   "enterprise_partner",
+  "reseller",
   "hsp_admin",
   "hsp_finance",
   "hsp_procurement",
@@ -61,6 +63,7 @@ export const partnerTypeEnum = pgEnum("partner_type", [
   "associate",
   "franchise",
   "enterprise",
+  "reseller",
 ]);
 
 export const partnerStatusEnum = pgEnum("partner_status", [
@@ -68,7 +71,16 @@ export const partnerStatusEnum = pgEnum("partner_status", [
   "kyc_pending",
   "active",
   "suspended",
+  "rejected",
   "terminated",
+]);
+
+export const territoryStatusEnum = pgEnum("territory_status", ["active", "inactive"]);
+
+export const partnerOnboardingStatusEnum = pgEnum("partner_onboarding_status", [
+  "not_started",
+  "in_progress",
+  "completed",
 ]);
 
 export const leadStatusEnum = pgEnum("lead_status", [
@@ -116,6 +128,7 @@ export const commissionStatusEnum = pgEnum("commission_status", [
   "approved",
   "paid",
   "reversed",
+  "under_review",
 ]);
 
 export const payoutStatusEnum = pgEnum("payout_status", [
@@ -195,13 +208,37 @@ export const partners = pgTable("partners", {
   state: text("state"),
   pan: text("pan"),
   gstin: text("gstin"),
+  gstinVerificationStatus: text("gstin_verification_status").notNull().default("not_required"),
+  gstinVerifiedAt: timestamp("gstin_verified_at", { withTimezone: true }),
+  gstinVerifiedBy: uuid("gstin_verified_by").references(() => users.id),
+  gstinVerificationNote: text("gstin_verification_note"),
   bankAccountLast4: text("bank_account_last4"),
   bankIfsc: text("bank_ifsc"),
   kycVerifiedAt: timestamp("kyc_verified_at", { withTimezone: true }),
+  rejectionReason: text("rejection_reason"),
+  rejectedAt: timestamp("rejected_at", { withTimezone: true }),
+  onboardingStatus: partnerOnboardingStatusEnum("onboarding_status")
+    .notNull()
+    .default("not_started"),
+  onboardingStartedAt: timestamp("onboarding_started_at", {
+    withTimezone: true,
+  }),
+  onboardingCompletedAt: timestamp("onboarding_completed_at", {
+    withTimezone: true,
+  }),
+  onboardingCompletedBy: uuid("onboarding_completed_by").references(() => users.id),
+  businessName: text("business_name"),
+  contactName: text("contact_name"),
+  contactEmail: text("contact_email"),
+  contactPhone: text("contact_phone"),
+  businessAddress: text("business_address"),
+  businessDistrict: text("business_district"),
+  businessPostalCode: text("business_postal_code"),
   agreementVersion: text("agreement_version"),
   agreementAcceptedAt: timestamp("agreement_accepted_at", {
     withTimezone: true,
   }),
+  agreementAcceptedBy: uuid("agreement_accepted_by").references(() => users.id),
   /** Commission in basis points (1000 = 10%). */
   commissionBps: integer("commission_bps").notNull().default(1000),
   serviceFeeBps: integer("service_fee_bps").notNull().default(0),
@@ -210,6 +247,33 @@ export const partners = pgTable("partners", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/* ── Franchise territories ───────────────────────────── */
+
+export const franchiseTerritories = pgTable(
+  "franchise_territories",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    state: text("state").notNull(),
+    district: text("district").notNull(),
+    city: text("city").notNull(),
+    status: territoryStatusEnum("status").notNull().default("inactive"),
+    partnerId: uuid("partner_id").references(() => partners.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("franchise_territories_identity_uq").on(
+      t.state,
+      t.district,
+      t.city,
+      t.name,
+    ),
+    index("franchise_territories_partner_idx").on(t.partnerId),
+    index("franchise_territories_status_idx").on(t.status),
+  ],
+);
 
 /* ── Customers & leads ────────────────────────────────── */
 
@@ -702,9 +766,12 @@ export const files = pgTable(
     uploadedBy: uuid("uploaded_by")
       .notNull()
       .references(() => users.id),
-    /** Artwork only: customer sign-off / HSP review. */
-    reviewStatus: text("review_status", { enum: ["submitted", "approved", "rejected"] }),
+    /** Artwork and franchise onboarding documents: review state is validated in the service layer. */
+    reviewStatus: text("review_status"),
     reviewNote: text("review_note"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    documentType: text("document_type"),
     createdAt: createdAt(),
   },
   (t) => [index("files_entity_idx").on(t.entity, t.entityId)],
@@ -855,4 +922,78 @@ export const salesHistory = pgTable(
     createdAt: createdAt(),
   },
   (t) => [unique("sales_history_uq").on(t.month, t.channel, t.division).nullsNotDistinct()],
+);
+
+/* -- Reseller-issued end-customer invoices (reseller sells to end customer) -- */
+
+export const resellerInvoices = pgTable(
+  "reseller_invoices",
+  {
+    id: id(),
+    number: text("number").notNull().unique(),
+    resellerPartnerId: uuid("reseller_partner_id")
+      .notNull()
+      .references(() => partners.id),
+    createdByUserId: uuid("created_by_user_id")
+      .notNull()
+      .references(() => users.id),
+    buyerName: text("buyer_name").notNull(),
+    buyerEmail: text("buyer_email"),
+    buyerPhone: text("buyer_phone"),
+    buyerAddress: text("buyer_address"),
+    buyerGstin: text("buyer_gstin"),
+    buyerStateCode: text("buyer_state_code"),
+    placeOfSupplyStateCode: text("place_of_supply_state_code"),
+    placeOfSupplyName: text("place_of_supply_name"),
+    sellerName: text("seller_name"),
+    sellerAddress: text("seller_address"),
+    sellerGstin: text("seller_gstin"),
+    sellerStateCode: text("seller_state_code"),
+    isDemo: boolean("is_demo").notNull().default(false),
+    demoWatermark: text("demo_watermark"),
+    taxMode: text("tax_mode"),
+    issueDate: date("issue_date").notNull(),
+    currency: text("currency").notNull().default("INR"),
+    notes: text("notes"),
+    taxableValuePaise: paise("taxable_value_paise").notNull().default(0),
+    discountPaise: paise("discount_paise").notNull().default(0),
+    cgstPaise: paise("cgst_paise").notNull().default(0),
+    sgstPaise: paise("sgst_paise").notNull().default(0),
+    igstPaise: paise("igst_paise").notNull().default(0),
+    reverseCharge: boolean("reverse_charge").notNull().default(false),
+    subtotalPaise: paise("subtotal_paise").notNull(),
+    taxPaise: paise("tax_paise").notNull(),
+    totalPaise: paise("total_paise").notNull(),
+    status: text("status", { enum: ["issued"] }).notNull().default("issued"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("reseller_invoices_partner_idx").on(t.resellerPartnerId),
+    index("reseller_invoices_created_at_idx").on(t.createdAt),
+  ],
+);
+
+export const resellerInvoiceItems = pgTable(
+  "reseller_invoice_items",
+  {
+    id: id(),
+    invoiceId: uuid("invoice_id")
+      .notNull()
+      .references(() => resellerInvoices.id, { onDelete: "cascade" }),
+    description: text("description").notNull(),
+    hsnSac: text("hsn_sac"),
+    uom: text("uom"),
+    quantity: integer("quantity").notNull(),
+    unitPricePaise: paise("unit_price_paise").notNull(),
+    discountPaise: paise("discount_paise").notNull().default(0),
+    taxableValuePaise: paise("taxable_value_paise").notNull().default(0),
+    taxRateBps: integer("tax_rate_bps").notNull().default(0),
+    cgstPaise: paise("cgst_paise").notNull().default(0),
+    sgstPaise: paise("sgst_paise").notNull().default(0),
+    igstPaise: paise("igst_paise").notNull().default(0),
+    lineSubtotalPaise: paise("line_subtotal_paise").notNull(),
+    lineTaxPaise: paise("line_tax_paise").notNull(),
+    lineTotalPaise: paise("line_total_paise").notNull(),
+  },
+  (t) => [index("reseller_invoice_items_invoice_idx").on(t.invoiceId)],
 );

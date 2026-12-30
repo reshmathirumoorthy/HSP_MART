@@ -190,7 +190,7 @@ export function ContactEnquiryForm() {
           .
         </p>
         <div className={styles.successActions}>
-          <button type="button" className="btn btn--dark" onClick={resetForm}>
+          <button type="button" className={styles.resetBtn} onClick={resetForm}>
             Send another enquiry
           </button>
         </div>
@@ -310,6 +310,7 @@ export function ContactEnquiryForm() {
             name="enquiryType"
             className={styles.select}
             value={enquiryType}
+            data-placeholder={!enquiryType ? "true" : undefined}
             aria-invalid={Boolean(errors.enquiryType)}
             aria-describedby={
               errors.enquiryType ? `${ids.enquiryType}-error` : undefined
@@ -390,9 +391,8 @@ export function ContactEnquiryForm() {
 
       <button
         type="submit"
-        className="btn btn--dark"
+        className={styles.submitBtn}
         disabled={status.type === "submitting"}
-        style={{ width: "100%", minHeight: "3.1rem" }}
       >
         {status.type === "submitting" ? (
           <>

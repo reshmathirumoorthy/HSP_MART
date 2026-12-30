@@ -10,12 +10,12 @@
 }
 
 .hasPhoto {
-  /* Nude-beige panel behind product photos */
-  --panel-nude: var(--color-ivory);
+  /* Approved warm-white studio stage behind product photography */
+  --panel-nude: #FFFDF9;
 
   background: var(--panel-nude);
   box-shadow: none;
-  border-color: color-mix(in srgb, #c9b8a4 55%, transparent);
+  border-color: color-mix(in srgb, #D8CBB6 55%, transparent);
   /* Do not clip product silhouettes — card radius clips via visualWrap only */
   overflow: visible;
 }
@@ -37,7 +37,7 @@
 }
 
 .stageCompact.hasPhoto {
-  border-color: color-mix(in srgb, #c9b8a4 50%, transparent);
+  border-color: color-mix(in srgb, #D8CBB6 50%, transparent);
 }
 
 .photoFrame {
@@ -51,11 +51,11 @@
 }
 
 .stageCard .photoFrame {
-  inset: clamp(1.05rem, 7.5%, 1.85rem);
+  inset: clamp(0.6rem, 4%, 1.05rem);
 }
 
 .stageGallery .photoFrame {
-  inset: clamp(1.15rem, 7.5%, 2rem);
+  inset: clamp(0.85rem, 5%, 1.45rem);
 }
 
 .stageCompact .photoFrame {
@@ -474,7 +474,7 @@
 
 /* Full-bleed lifestyle photography (imported production catalogue). */
 .scene.hasPhoto {
-  background: var(--color-ivory-deep);
+  background: #F7F2E9;
   overflow: hidden;
 }
 

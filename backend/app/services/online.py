@@ -8,9 +8,9 @@ from ..errors import fail
 from . import hamper_fit
 from .hamper_fit import model_missing
 from .common import is_email, doc_number, upsert_customer
-from .partners import accrue_commission, attribution_for
+from .partners import accrue_commission, attribution_for, eligible_reseller_for_user, mark_lead_converted
 from .payments import start_payment
-from .pricing import price_quote
+from .pricing import price_quote, reseller_unit_price
 
 ONLINE_FREIGHT_PAISE = 9_900
 FREE_SHIPPING_THRESHOLD_PAISE = 99_900
@@ -112,6 +112,7 @@ def place_online_order(conn: Connection, user, *, client_ref: str, customer: dic
         run(conn, "update customers set user_id = cast(:u as uuid), phone = :p where id = :id",
             u=user.id, p=cust["phone"] or customer["phone"].strip(), id=cust["id"])
         attr = attribution_for(conn, cust["id"])
+        reseller = eligible_reseller_for_user(conn, user.id)
         requires_artwork = any(i.get("personalisation") is not None for i in items)
         # A built hamper becomes its box line plus one line per content product, each priced and taxed on its own.
         lines = []
@@ -123,9 +124,14 @@ def place_online_order(conn: Connection, user, *, client_ref: str, customer: dic
             for c in hampers.get(n, {}).get("contents", []):
                 lines.append({"productId": c["productId"], "quantity": c["quantity"] * i["quantity"],
                               "personalisation": None, "inHamper": i["productId"]})
-        subtotal = sum(by_id[i["productId"]]["price_paise"] * i["quantity"] for i in lines)
+
+        def effective_unit_price(product: dict) -> int:
+            catalogue = product["price_paise"]
+            return reseller_unit_price(catalogue) if reseller else catalogue
+
+        subtotal = sum(effective_unit_price(by_id[i["productId"]]) * i["quantity"] for i in lines)
         priced = price_quote([{"product_id": i["productId"], "quantity": i["quantity"],
-                               "unit_price_paise": by_id[i["productId"]]["price_paise"],
+                               "unit_price_paise": effective_unit_price(by_id[i["productId"]]),
                                "unit_cost_paise": by_id[i["productId"]]["cost_paise"],
                                "gst_rate_bps": by_id[i["productId"]]["gst_rate_bps"]} for i in lines],
                              attr["channel"], attr["partner"], freight_for(subtotal))
@@ -143,10 +149,12 @@ def place_online_order(conn: Connection, user, *, client_ref: str, customer: dic
             p = by_id[i["productId"]]
             run(conn, """insert into order_lines (order_id, product_id, quantity, unit_price_paise, gst_rate_bps, personalisation)
                          values (:o, :p, :q, :u, :g, cast(:pers as jsonb))""", o=order["id"], p=p["id"], q=i["quantity"],
-                u=p["price_paise"], g=p["gst_rate_bps"],
+                u=effective_unit_price(p), g=p["gst_rate_bps"],
                 pers=json.dumps(i["personalisation"]) if i.get("personalisation") is not None else None)
         if attr["partner_id"] and attr["partner"]:
-            accrue_commission(conn, order, attr["partner"]["commission_bps"] + attr["partner"]["service_fee_bps"])
+            verdict = accrue_commission(conn, order, attr["partner"]["commission_bps"] + attr["partner"]["service_fee_bps"])
+            if attr["basis"] == "lead" and not (verdict and verdict.get("match")):
+                mark_lead_converted(conn, cust["id"], attr["partner_id"])
         audit(conn, user, "order.create", "order", order["id"], None, {"number": order["number"], "source": "online",
               "totalPaise": order["total_paise"], "attribution": attr["basis"], "contributionBps": priced.contribution_bps,
               "belowMinimum": priced.below_minimum})

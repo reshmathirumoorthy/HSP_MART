@@ -8,9 +8,25 @@ from .config import settings
 from .db import get_conn, one, run
 
 SESSION_COOKIE = "hsp_session"
+SESSION_COOKIE_ADMIN = "hsp_admin_session"
+CLIENT_HEADER = "x-hsp-client"
 SESSION_TTL = timedelta(days=7)
 STAFF_ROLES = ("hsp_admin", "hsp_finance", "hsp_procurement")
-PARTNER_ROLES = ("associate", "franchise", "enterprise_partner")
+PARTNER_ROLES = ("associate", "franchise", "enterprise_partner", "reseller")
+
+
+def session_client(request: Request) -> str:
+    """Which app namespace owns this request.
+
+    Admin and storefront use separate cookie names so same-browser logins cannot overwrite each other.
+    Default is storefront for backward compatibility.
+    """
+    v = (request.headers.get(CLIENT_HEADER) or "").strip().lower()
+    return "admin" if v == "admin" else "storefront"
+
+
+def cookie_name_for(client: str) -> str:
+    return SESSION_COOKIE_ADMIN if client == "admin" else SESSION_COOKIE
 
 
 @dataclass(frozen=True)
@@ -34,7 +50,8 @@ def read_token(token: str | None) -> dict | None:
 
 
 def current_user(request: Request, conn: Connection = Depends(get_conn, scope="function")) -> CurrentUser | None:
-    payload = read_token(request.cookies.get(SESSION_COOKIE))
+    client = session_client(request)
+    payload = read_token(request.cookies.get(cookie_name_for(client)))
     if not payload or "sid" not in payload:
         return None
     row = one(
@@ -68,18 +85,20 @@ def require_roles(*roles: str):
 require_staff = require_roles(*STAFF_ROLES)
 
 
-def create_session(conn: Connection, response: Response, user_id: str, role: str):
+def create_session(conn: Connection, response: Response, user_id: str, role: str, *, client: str = "storefront"):
     expires = datetime.now(timezone.utc) + SESSION_TTL
     sid = one(conn, "insert into sessions (user_id, expires_at) values (cast(:u as uuid), :e) returning id::text",
               u=user_id, e=expires)["id"]
     token = jwt.encode({"sid": sid, "uid": user_id, "role": role, "iat": int(datetime.now(timezone.utc).timestamp()),
                         "exp": int(expires.timestamp())}, settings().session_secret, algorithm="HS256")
-    response.set_cookie(SESSION_COOKIE, token, httponly=True, secure=settings().production, samesite="lax",
+    response.set_cookie(cookie_name_for(client), token, httponly=True, secure=settings().production, samesite="lax",
                         path="/", expires=expires, domain=settings().session_cookie_domain or None)
 
 
 def destroy_session(conn: Connection, request: Request, response: Response):
-    payload = read_token(request.cookies.get(SESSION_COOKIE))
+    client = session_client(request)
+    name = cookie_name_for(client)
+    payload = read_token(request.cookies.get(name))
     if payload and "sid" in payload:
         run(conn, "update sessions set revoked_at = now() where id = cast(:sid as uuid)", sid=payload["sid"])
-    response.delete_cookie(SESSION_COOKIE, path="/", domain=settings().session_cookie_domain or None)
+    response.delete_cookie(name, path="/", domain=settings().session_cookie_domain or None)
