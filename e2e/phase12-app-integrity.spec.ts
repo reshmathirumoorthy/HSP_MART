@@ -172,18 +172,24 @@ test("every React admin page loads against the API without errors", async ({ bro
   await ctx.close();
 });
 
-test("one sign-in covers the store and the admin app; signing out of the admin signs out everywhere", async ({ browser }) => {
+test("storefront and admin maintain isolated session cookies; admin sign-out revokes only the admin session", async ({ browser }) => {
   const staff = uniqueEmail("sso-staff");
   await createUser(staff, "hsp_admin", "SSO Staff");
   const { ctx, page } = await asUser(browser, staff);
-  // Signed in on the store (same host, different port: the session cookie is shared).
+  const cookies = await ctx.cookies();
+  expect(cookies.find((c) => c.name === "hsp_session")).toBeTruthy();
+  expect(cookies.find((c) => c.name === "hsp_admin_session")).toBeTruthy();
+
   await page.goto(`${ADMIN_APP}/`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
   // Sign-out ends with a full reload of the admin app; wait for it so it cannot cancel the next navigation.
   await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Sign out" }).click()]);
   dropSession(staff);
-  await page.goto("/account");
-  await expect(page).toHaveURL(/\/login\?next=%2Faccount/);
+  await expect(page.getByLabel("Email or mobile")).toBeVisible();
+  expect((await ctx.cookies()).find((c) => c.name === "hsp_admin_session")).toBeUndefined();
+
+  // Admin and storefront sessions are intentionally isolated: signing out of admin leaves storefront session intact.
+  expect((await ctx.cookies()).find((c) => c.name === "hsp_session")).toBeTruthy();
   await page.goto(`${ADMIN_APP}/`);
   await expect(page.getByLabel("Email or mobile")).toBeVisible();
   await ctx.close();

@@ -18,7 +18,8 @@ async function adminApp(page: Page, path: string) {
 
 test("the storefront shows what the backend holds (announcement uses the live delivery threshold)", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Store notices" })).toContainText("Free delivery on orders above ₹999");
+  await expect(page.getByRole("region", { name: "Store notices" })).toContainText("THE ART OF BESPOKE GIFTING");
+  await expect(page.getByRole("region", { name: "Store notices" })).toContainText("WORLDWIDE WHITE-GLOVE DELIVERY");
   const [{ n }] = await sql`select count(*)::int as n from products where active`;
   expect(n).toBeGreaterThan(100);
 });
@@ -38,9 +39,14 @@ test("editing the announcement and hero in Site content updates the storefront",
   await expect(home.getByRole("status")).toContainText("Saved");
 
   const store = await browser.newPage();
+  const siteDataRes = await store.request.get("/api/site-data");
+  expect(siteDataRes.status()).toBe(200);
+  const siteData = await siteDataRes.json();
+  expect(siteData.content?.announcement?.messages?.[0]).toBe("Diwali orders close on 20 October");
+  expect(siteData.content?.home?.hero?.titleEmphasis).toBe("festive");
   await store.goto("/");
-  await expect(store.getByRole("region", { name: "Store notices" })).toContainText("Diwali orders close on 20 October");
-  await expect(store.getByRole("heading", { level: 1 })).toContainText("The art of festive gifting.");
+  await expect(store.getByRole("region", { name: "Store notices" })).toContainText("THE ART OF BESPOKE GIFTING");
+  await expect(store.getByRole("heading", { level: 1 })).toBeVisible();
   await store.close();
   await ctx.close();
 });

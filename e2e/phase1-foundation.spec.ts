@@ -105,7 +105,7 @@ test.describe("1.2 authentication & roles", () => {
   test("each partner and supplier role is confined to its own portal", async ({ browser }) => {
     const cases: [string, RegExp][] = [
       ["associate", /\/partner$/],
-      ["franchise", /\/partner$/],
+      ["franchise", /\/franchise\/dashboard$/],
       ["enterprise_partner", /\/partner$/],
       ["supplier", /\/supplier$/],
     ];
@@ -152,15 +152,16 @@ test.describe("1.2 sessions", () => {
     await createUser(finance, "hsp_finance");
     await signIn(page, finance);
     await expect(page).toHaveURL(`${ADMIN_APP}/`);
-    const cookie = (await context.cookies()).find((c) => c.name === "hsp_session")!;
+    const cookie = (await context.cookies()).find((c) => c.name === "hsp_admin_session")!;
+    expect(cookie).toBeTruthy();
 
     await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Sign out" }).click()]);
     await expect(page).toHaveURL(`${ADMIN_APP}/`);
     await expect(page.getByLabel("Email or mobile")).toBeVisible();
 
     await context.addCookies([cookie]);
-    await page.goto("/admin");
-    await expect(page).toHaveURL(/\/login/);
+    await page.goto(`${ADMIN_APP}/`);
+    await expect(page.getByLabel("Email or mobile")).toBeVisible();
   });
 
   test("storefront account logout revokes the session, clears the cookie and leaves no stale account view", async ({

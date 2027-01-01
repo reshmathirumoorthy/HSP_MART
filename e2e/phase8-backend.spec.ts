@@ -130,7 +130,7 @@ test.describe("8.3 the React admin portal runs on the API", () => {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     await adminSignIn(page, ADMIN_APP, email, false);
-    await expect(page.getByText("has no admin access")).toBeVisible();
+    await expect(page.getByText("This account does not have admin access.")).toBeVisible();
     const api = await page.request.get(`${ADMIN_APP}/api/admin/dashboard`);
     expect(api.status()).toBe(403);
     await ctx.close();

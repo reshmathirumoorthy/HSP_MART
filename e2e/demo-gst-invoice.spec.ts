@@ -163,7 +163,6 @@ test.describe.serial("demo GST invoice (browser)", () => {
     await sql`delete from otp_codes where identifier in ${sql(emails)}`;
     await sql`delete from sessions where user_id in ${sql(userIds)}`;
     await sql`delete from users where id in ${sql(userIds)}`;
-    await sql.end();
   });
 
   test("pending and GSTIN-unverified resellers cannot view, create, or download demo invoices", async ({ browser }) => {
@@ -237,13 +236,15 @@ test.describe.serial("demo GST invoice (browser)", () => {
     await expect(sheet.getByText(WATERMARK).first()).toBeVisible();
     const rows = sheet.locator("table tbody tr");
     await expect(rows).toHaveCount(2);
-    await expect(rows.nth(0)).toContainText("Demo Gift Hamper");
-    await expect(rows.nth(0)).toContainText("DEMO-HSN-0000");
-    await expect(rows.nth(0)).toContainText("₹200.00");
-    await expect(rows.nth(0)).toContainText("₹18.00");
-    await expect(rows.nth(0)).toContainText("₹236.00");
-    await expect(rows.nth(1)).toContainText("Free Promo Sample");
-    await expect(rows.nth(1)).toContainText("₹0.00");
+    const hamperRow = rows.filter({ hasText: "Demo Gift Hamper" });
+    await expect(hamperRow).toHaveCount(1);
+    await expect(hamperRow).toContainText("DEMO-HSN-0000");
+    await expect(hamperRow).toContainText("₹200.00");
+    await expect(hamperRow).toContainText("₹18.00");
+    await expect(hamperRow).toContainText("₹236.00");
+    const sampleRow = rows.filter({ hasText: "Free Promo Sample" });
+    await expect(sampleRow).toHaveCount(1);
+    await expect(sampleRow).toContainText("₹0.00");
     await expect(sheetValue(page, "Subtotal")).toHaveText("₹250.00");
     await expect(sheetValue(page, "Total discount")).toHaveText("- ₹50.00");
     await expect(sheetValue(page, "Taxable value")).toHaveText("₹200.00");
@@ -427,7 +428,14 @@ test.describe.serial("demo GST invoice (browser)", () => {
       "os.environ['ENVIRONMENT']='development'; os.environ.pop('RESELLER_INVOICE_DEMO_MODE', None); s.settings.cache_clear(); " +
       "assert s._demo_mode_enabled() is False, 'real GST enabled without demo flag'; " +
       "print('fail-closed')",
-    ], { cwd: process.cwd(), env: { ...process.env, PYTHONPATH: join(process.cwd(), "backend") } });
+    ], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        PYTHONPATH: join(process.cwd(), "backend"),
+        SESSION_SECRET: process.env.SESSION_SECRET ?? "e2e-only-secret-e2e-only-secret-0123456789",
+      },
+    });
     expect(stdout.trim()).toBe("fail-closed");
     await ctx.close();
   });

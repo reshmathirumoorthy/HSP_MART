@@ -5,20 +5,13 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PORT } from "../playwright.config";
-import { asUser, createPartner, createUser, makeOrder, sql, uniqueEmail } from "./helpers";
+import { adminSignIn, asUser, createPartner, createUser, makeOrder, sql, uniqueEmail } from "./helpers";
 
 const ADMIN_APP = `http://localhost:${ADMIN_PORT}`;
 test.describe.configure({ mode: "serial" });
 
 async function adminApp(page: Page, path: string, identifier: string) {
-  await page.goto(`${ADMIN_APP}${path}`);
-  if (await page.getByLabel("Email or mobile").isVisible().catch(() => false)) {
-    await page.getByLabel("Email or mobile").fill(identifier);
-    await page.getByRole("button", { name: "Send code" }).click();
-    const code = (await page.getByTestId("dev-code").textContent())!.replace(/\D/g, "");
-    await page.getByLabel(/Code sent/).fill(code);
-    await page.getByRole("button", { name: "Sign in" }).click();
-  }
+  await adminSignIn(page, `${ADMIN_APP}${path}`, identifier);
 }
 
 test.describe("10.1 complaints flow from customer to supplier and back", () => {

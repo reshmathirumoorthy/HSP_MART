@@ -22,7 +22,7 @@ export default function Users({ userId }: { userId: string }) {
   return (
     <div className="space-y-6">
       <PageTitle>Staff & roles</PageTitle>
-      <p className="text-sm text-muted">Add HSP staff and set what they can do. Partner and supplier access is granted from the Partners and Suppliers pages. Changing someone's role or deactivating them signs them out immediately.</p>
+      <p className="text-sm text-muted">Add HSP staff and set what they can do. Partner and supplier access is granted from the Partners and Suppliers pages. Changing someone&apos;s role or deactivating them signs them out immediately.</p>
       <AddStaff />
       <div className="flex flex-wrap gap-2">
         <input aria-label="Search users" placeholder="Search name, email or phone" className={`${input} max-w-xs`} value={q}

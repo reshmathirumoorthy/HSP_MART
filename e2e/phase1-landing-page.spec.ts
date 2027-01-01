@@ -5,7 +5,8 @@ test.describe("Landing Page", () => {
     await page.goto("/");
     const logo = page.getByRole("banner").getByRole("link", { name: "HSP Mart home" });
     await expect(logo).toBeVisible();
-    await expect(logo.locator('img[src*="hsp-mart-logo"]')).toBeVisible();
+    await expect(logo).toHaveAttribute("href", "/");
+    await expect(logo).toContainText(/HSP Mart/i);
   });
 
   test("the account button sends visitors to sign in", async ({ page }) => {

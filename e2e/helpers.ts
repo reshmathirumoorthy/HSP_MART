@@ -37,6 +37,11 @@ export async function signIn(page: Page, identifier: string, next?: string) {
   await page.waitForURL((u) => !(u.pathname.startsWith("/admin") && u.port !== String(ADMIN_PORT)));
   // Let the post-login page finish loading; otherwise an immediate page.goto() can be aborted (seen in Firefox).
   await page.waitForLoadState("load");
+  // Staff are redirected to the separate React admin app, which intentionally uses its own isolated
+  // `hsp_admin_session` cookie (`x-hsp-client: admin`). Complete the real admin OTP sign-in when prompted.
+  if (new URL(page.url()).port === String(ADMIN_PORT)) {
+    await adminSignIn(page, page.url(), identifier);
+  }
 }
 
 export async function createUser(email: string, role: string, name = role) {
@@ -90,10 +95,15 @@ export async function asUser(browser: Browser, identifier: string) {
   return { ctx, page };
 }
 
-/** Signs in to the Vite admin app; retries Send code while React hydration is still pending. */
+/** Signs in to the Vite admin app; waits for initial /api/auth/me check and restores requested path after login. */
 export async function adminSignIn(page: Page, url: string, identifier: string, waitForSuccess = true) {
-  await page.goto(url);
+  if (page.url() !== url) await page.goto(url);
   const email = page.getByLabel("Email or mobile");
+  await Promise.race([
+    email.waitFor({ state: "visible", timeout: 10_000 }),
+    page.getByTestId("portal-role").waitFor({ state: "visible", timeout: 10_000 }),
+    page.getByText("This account does not have admin access.").waitFor({ state: "visible", timeout: 10_000 }),
+  ]).catch(() => {});
   if (!(await email.isVisible().catch(() => false))) return false;
 
   await email.fill(identifier);
@@ -101,7 +111,7 @@ export async function adminSignIn(page: Page, url: string, identifier: string, w
   for (let attempt = 0; attempt < 3; attempt++) {
     await page.getByRole("button", { name: "Send code" }).click();
     try {
-      await codeBox.waitFor({ state: "visible", timeout: 2_000 });
+      await codeBox.waitFor({ state: "visible", timeout: 5_000 });
       break;
     } catch {
       // The first click can land before Vite has attached React's submit handler.
@@ -110,7 +120,20 @@ export async function adminSignIn(page: Page, url: string, identifier: string, w
   const code = (await codeBox.textContent())!.replace(/\D/g, "");
   await page.getByLabel(/Code sent/).fill(code);
   await page.getByRole("button", { name: "Sign in" }).click();
-  if (waitForSuccess) await expect(email).toBeHidden({ timeout: 10_000 });
+  if (waitForSuccess) {
+    await expect(email).toBeHidden({ timeout: 10_000 });
+    await Promise.race([
+      page.getByTestId("portal-role").waitFor({ state: "visible", timeout: 10_000 }),
+      page.getByText("This account does not have admin access.").waitFor({ state: "visible", timeout: 10_000 }),
+    ]);
+    await page.waitForLoadState("load");
+    // Admin Login.tsx redirects to "/" after verify; restore the originally requested sub-route.
+    const target = new URL(url);
+    if (target.pathname !== "/" && new URL(page.url()).pathname !== target.pathname) {
+      await page.goto(url);
+      await page.waitForLoadState("load");
+    }
+  }
   return true;
 }
 

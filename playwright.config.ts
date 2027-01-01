@@ -1,4 +1,4 @@
-﻿import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 export const E2E_BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -71,7 +71,8 @@ export default defineConfig({
     },
     {
       // React admin portal (Vite), proxying /api to the same FastAPI instance.
-      command: `npm --prefix admin run dev -- --port ${ADMIN_PORT} --strictPort`,
+      command: `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${ADMIN_PORT} --strictPort`,
+      cwd: "admin",
       url: `http://127.0.0.1:${ADMIN_PORT}`,
       reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
       timeout: 120_000,
