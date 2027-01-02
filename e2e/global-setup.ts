@@ -1,11 +1,12 @@
-/** Resets the test database to a clean, migrated and seeded state before every run. */
+﻿/** Resets the test database to a clean, migrated and seeded state before every run. */
 import { execSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import postgres from "postgres";
 import { TEST_DATABASE_URL } from "../playwright.config";
 
 export default async function globalSetup() {
-  if (!/_test\b|_test$/.test(new URL(TEST_DATABASE_URL).pathname)) {
+  const TEST_DB_NAME = new URL(TEST_DATABASE_URL).pathname.replace(/^\//, "");
+  if (!/^(?:hsp_giftos_test(?:_ci(?:_[0-9]{1,6})?|_local(?:_[a-f0-9]{1,12})?)?|hsp_mart_release_verify_20261229)$/.test(TEST_DB_NAME)) {
     throw new Error(`Refusing to reset non-test database: ${TEST_DATABASE_URL}`);
   }
   // Cached sign-in sessions belong to the previous database; drop them.

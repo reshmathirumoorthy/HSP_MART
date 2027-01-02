@@ -97,7 +97,7 @@ export default function Insights({ role }: { role: string }) {
           </ul>
         </Card>
         <Card title="Demand forecast (units, next 3 months)" testId="forecast">
-          <p className="mb-2 text-xs text-muted">Trailing 3-month average; festive months use last year's volume if higher. Indicative until a full year of orders exists.</p>
+          <p className="mb-2 text-xs text-muted">Trailing 3-month average; festive months use last year&apos;s volume if higher. Indicative until a full year of orders exists.</p>
           <table className="w-full text-sm">
             <thead className="text-xs uppercase text-muted"><tr><th className="text-left">Division</th><th className="text-right">Last 12m</th>{d.forecast[0]?.forecast.map((f) => <th key={f.month} className="text-right">{f.month}{f.season ? ` · ${f.season}` : ""}</th>)}</tr></thead>
             <tbody>

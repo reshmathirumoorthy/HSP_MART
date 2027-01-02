@@ -102,13 +102,14 @@ test.describe.serial("6 scale features", () => {
     await page.getByLabel("साइन-इन कोड").fill(code);
     await page.getByRole("button", { name: "साइन इन करें" }).click();
     await expect(page).toHaveURL(/\/partner$/);
-    await expect(page.getByRole("link", { name: "कमाई" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "डैशबोर्ड" })).toBeVisible();
     await expect(page.getByText("कमीशन खाता")).toBeVisible();
     const [u] = await sql`select locale from users where email = ${email}`;
     expect(u.locale).toBe("hi");
 
     await page.getByRole("button", { name: "English" }).click();
-    await expect(page.getByRole("link", { name: "Earnings" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByText("Commission ledger")).toBeVisible();
     const [u2] = await sql`select locale from users where email = ${email}`;
     expect(u2.locale).toBe("en");
   });

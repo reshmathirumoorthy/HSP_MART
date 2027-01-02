@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { api, inr, rupeesToPaise, when } from "../api";
 import { Badge, btn, btnGhost, Card, ErrorText, input, Loading, useAction } from "../ui";
@@ -123,10 +123,9 @@ export default function OrderDetail({ role }: { role: string }) {
 function StepsCard({ d }: { d: Detail }) {
   const o = d.order;
   const step = useAction(`/admin/orders/${o.number}/steps`, [["order", o.number], ["orders"]]);
-  const [supplierId, setSupplierId] = useState(d.ranking[0]?.supplierId ?? "");
+  const [supplierChoice, setSupplierChoice] = useState("");
   // The ranking arrives once production is approved (often after this card mounted); pre-select the best supplier.
-  const top = d.ranking[0]?.supplierId;
-  useEffect(() => { if (top) setSupplierId((cur) => cur || top); }, [top]);
+  const supplierId = supplierChoice || d.ranking[0]?.supplierId || "";
   const [courier, setCourier] = useState("");
   const [tracking, setTracking] = useState("");
   const [proof, setProof] = useState("");
@@ -154,7 +153,7 @@ function StepsCard({ d }: { d: Detail }) {
                 {d.ranking.map((r) => <li key={r.supplierId}>{r.name} · cost {inr(r.cost)} · {r.leadDays}d · {r.stockOk ? "stock ok" : "low stock"} · score {r.score}</li>)}
               </ol>
             )}
-            <select aria-label="Supplier" className={input} value={supplierId} onChange={(e) => setSupplierId(e.target.value)}>
+            <select aria-label="Supplier" className={input} value={supplierId} onChange={(e) => setSupplierChoice(e.target.value)}>
               <option value="">Choose supplier…</option>
               {d.suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}{x.city ? ` (${x.city})` : ""}</option>)}
             </select>

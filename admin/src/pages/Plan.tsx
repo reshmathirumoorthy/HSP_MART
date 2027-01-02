@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "../api";
 import { Badge, btn, btnGhost, Card, ErrorText, input, Loading, PageTitle } from "../ui";
 
@@ -41,21 +41,27 @@ export default function Plan({ role }: { role: string }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["plan"], queryFn: () => api<D>("/admin/plan") });
   const ready = useQuery({ queryKey: ["readiness"], queryFn: () => api<R>("/admin/readiness") });
-  const [a, setA] = useState<A | null>(null);
-  useEffect(() => { if (q.data) setA(structuredClone(q.data.assumptions)); }, [q.data]);
-  const save = useMutation({ mutationFn: (body: unknown) => api<D>("/admin/plan", body), onSuccess: (d) => qc.setQueryData(["plan"], d) });
-  const reset = useMutation({ mutationFn: () => api<D>("/admin/plan/reset", {}), onSuccess: (d) => qc.setQueryData(["plan"], d) });
+  const [draft, setDraft] = useState<A | null>(null);
+  const save = useMutation({
+    mutationFn: (body: unknown) => api<D>("/admin/plan", body),
+    onSuccess: (d) => { qc.setQueryData(["plan"], d); setDraft(null); },
+  });
+  const reset = useMutation({
+    mutationFn: () => api<D>("/admin/plan/reset", {}),
+    onSuccess: (d) => { qc.setQueryData(["plan"], d); setDraft(null); },
+  });
   if (q.error) return <ErrorText error={q.error} />;
-  if (!q.data || !a) return <Loading />;
+  if (!q.data) return <Loading />;
   const d = q.data;
+  const a = draft ?? d.assumptions;
   const canEdit = ["hsp_admin", "hsp_finance"].includes(role);
-  const setYear = (i: number, k: string, v: string) => setA({ ...a, years: a.years.map((y, j) => j === i ? { ...y, [k]: Number(v) } : y) });
+  const setYear = (i: number, k: string, v: string) => setDraft({ ...a, years: a.years.map((y, j) => j === i ? { ...y, [k]: Number(v) } : y) });
   return (
     <div className="space-y-6">
       <PageTitle>Financial plan & scale readiness</PageTitle>
       <p className="text-sm text-muted">
         Driver-based three-year plan (Blueprint §4). {d.isDefault ? "Showing the blueprint's base case." : `Edited ${new Date(d.updatedAt!).toLocaleDateString("en-IN")}.`}{" "}
-        Figures in ₹ lakh. Replace the assumptions with HSP's real data as it arrives (Data imports).
+        Figures in ₹ lakh. Replace the assumptions with HSP&apos;s real data as it arrives (Data imports).
       </p>
 
       <Card title={`Ready to scale? ${ready.data ? `${ready.data.passed}/${ready.data.total} conditions met` : ""}`} testId="readiness">
@@ -119,7 +125,7 @@ export default function Plan({ role }: { role: string }) {
         <div className="mb-4 grid gap-2 sm:grid-cols-2 md:grid-cols-4">
           {RATES.map(([k, label]) => (
             <label key={k} className="text-xs text-muted">{label}
-              <input className={input} type="number" step="0.1" disabled={!canEdit} value={a[k]} onChange={(e) => setA({ ...a, [k]: Number(e.target.value) })} />
+              <input className={input} type="number" step="0.1" disabled={!canEdit} value={a[k]} onChange={(e) => setDraft({ ...a, [k]: Number(e.target.value) })} />
             </label>
           ))}
         </div>

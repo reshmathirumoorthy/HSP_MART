@@ -10,7 +10,7 @@ export const input = "w-full rounded-md border border-line bg-white px-2.5 py-1.
 
 export function Card({ title, children, testId, action }: { title: string; children: ReactNode; testId?: string; action?: ReactNode }) {
   return (
-    <section data-testid={testId} className="rounded-lg border border-line bg-white p-4">
+    <section data-testid={testId} className="min-w-0 rounded-lg border border-line bg-white p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-medium">{title}</h2>
         {action}

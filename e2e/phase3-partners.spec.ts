@@ -44,7 +44,8 @@ test.describe.serial("3 partner network", () => {
     await page.getByLabel("Bank account (last 4 digits)").fill("4321");
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Submit application" }).click();
-    await expect(page.getByTestId("application-status")).toContainText("kyc_pending");
+    await expect(page.getByTestId("application-status")).toContainText("Application received");
+    await expect(page.getByTestId("application-kyc-status")).toContainText("KYC pending verification");
 
     // Not yet a partner: the portal is closed.
     await page.goto("/partner");
@@ -163,7 +164,7 @@ test.describe.serial("3 partner network", () => {
     await fr.page.getByLabel("Quote lines").fill(`${D.sku}, 4`);
     await fr.page.getByRole("button", { name: "Price quote" }).click();
     const item = fr.page.getByTestId("partner-quotes").locator("li").first();
-    await expect(item).toContainText("pending_approval");
+    await expect(item).toContainText("pending approval");
     await expect(item.getByRole("button", { name: "Send" })).toHaveCount(0);
     await fr.ctx.close();
   });

@@ -54,29 +54,29 @@ export function Navbar() {
   const { count: wishlistCount, hydrated: wishlistHydrated } = useWishlist();
   const { unreadCount, hydrated: notificationsHydrated } = useNotifications();
   const { user: sessionUser } = useAccountSession();
-  const [franchiseApproved, setFranchiseApproved] = useState(false);
+  const [franchiseApprovedUserId, setFranchiseApprovedUserId] = useState<string | null>(null);
   useEffect(() => {
     if (sessionUser?.role !== "franchise") {
-      setFranchiseApproved(false);
       return;
     }
+    const userId = sessionUser.id;
     let cancelled = false;
     fetch("/api/partner/me", { credentials: "include", cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (cancelled) return;
         const p = data?.partner;
-        setFranchiseApproved(p?.type === "franchise" && p?.status === "active");
+        setFranchiseApprovedUserId(p?.type === "franchise" && p?.status === "active" ? userId : null);
       })
       .catch(() => {
-        if (!cancelled) setFranchiseApproved(false);
+        if (!cancelled) setFranchiseApprovedUserId(null);
       });
     return () => {
       cancelled = true;
     };
   }, [sessionUser?.role, sessionUser?.id]);
   const franchiseDashboardLink =
-    sessionUser?.role === "franchise" && franchiseApproved
+    sessionUser?.role === "franchise" && franchiseApprovedUserId === sessionUser.id
       ? { href: "/franchise/dashboard", label: "Franchise Dashboard" }
       : null;
   const { items: rfpItems, openRfp, toggleRfp } = useRfp();

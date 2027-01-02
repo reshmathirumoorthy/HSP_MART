@@ -14,7 +14,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       <PageTitle>Overview</PageTitle>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label="Products" testId="stat-products" value={d.divisions.reduce((a, x) => a + x.n, 0)} />
         {d.divisions.map((x) => <Stat key={x.division} testId={`stat-division-${x.division}`} label={String(x.division)} value={x.n} />)}
       </div>
@@ -23,8 +23,8 @@ export default function Dashboard() {
           {d.enquiries} new storefront {d.enquiries === 1 ? "enquiry" : "enquiries"} waiting. <Link className="underline" to="/enquiries">Open enquiries</Link>
         </p>
       )}
-      <div className="grid gap-6 md:grid-cols-[1fr_2fr]">
-        <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="min-w-0 space-y-6">
           <Card title="Orders by status"><Counts rows={d.orders} k="status" /></Card>
           <Card title="Users by role"><Counts rows={d.roles} k="role" /></Card>
         </div>
@@ -41,7 +41,7 @@ export default function Dashboard() {
 }
 
 function Stat({ label, value, testId }: { label: string; value: number; testId?: string }) {
-  return <div className="rounded-lg border border-line bg-white p-3"><p className="text-xs text-muted">{label}</p><p data-testid={testId} className="text-xl font-semibold tabular-nums">{value}</p></div>;
+  return <div className="min-w-0 rounded-lg border border-line bg-white p-3"><p className="truncate text-xs text-muted">{label}</p><p data-testid={testId} className="text-xl font-semibold tabular-nums">{value}</p></div>;
 }
 
 function Counts({ rows, k }: { rows: Row[]; k: string }) {

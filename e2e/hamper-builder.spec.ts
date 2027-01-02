@@ -11,7 +11,7 @@ type AxeResults = Awaited<ReturnType<AxeBuilder["analyze"]>>;
 type AxeViolation = AxeResults["violations"][number];
 type AxeNode = AxeViolation["nodes"][number];
 import { E2E_BASE_URL, E2E_REVALIDATE_SECRET } from "../playwright.config";
-import { adminUrl, asUser, sql, uniqueEmail } from "./helpers";
+import { adminSignIn, adminUrl, asUser, sql, uniqueEmail } from "./helpers";
 import fx from "./fixtures/hamper-fit-cases.json" with { type: "json" };
 
 /** Real catalogue photos, so the previews can be checked against what the products look like. */
@@ -89,14 +89,7 @@ async function openBuilder(page: Page, box: "Small" | "Large") {
 const card = (page: Page, name: string) => page.getByRole("list", { name: "Products" }).getByRole("listitem").filter({ hasText: name });
 
 async function adminApp(page: Page, path: string) {
-  await page.goto(adminUrl(path));
-  if (await page.getByLabel("Email or mobile").isVisible().catch(() => false)) {
-    await page.getByLabel("Email or mobile").fill("admin@hspmart.test");
-    await page.getByRole("button", { name: "Send code" }).click();
-    const code = (await page.getByTestId("dev-code").textContent())!.replace(/\D/g, "");
-    await page.getByLabel(/Code sent/).fill(code);
-    await page.getByRole("button", { name: "Sign in" }).click();
-  }
+  await adminSignIn(page, adminUrl(path), "admin@hspmart.test");
 }
 
 async function openProduct(page: Page, slug: string, name: string) {
@@ -312,6 +305,7 @@ test.describe("Step 4 · 2D and 3D preview", () => {
   });
 
   test("HB-4.2 the 3D view renders the packed box and turns when dragged", async ({ page }, testInfo) => {
+    test.setTimeout(120_000); // Software WebGL rendering + ReadPixels on headless Chromium needs extra headroom.
     await page.emulateMedia({ reducedMotion: "reduce" }); // no auto-rotate, so only the drag changes the picture
     await fillLarge(page);
     await page.getByRole("tab", { name: "3D" }).click();
@@ -319,18 +313,19 @@ test.describe("Step 4 · 2D and 3D preview", () => {
     await expect(host).toHaveAttribute("data-ready", "true", { timeout: 20_000 });
     await expect(host).toHaveAttribute("data-items", "4");
     await expect(page.getByRole("img", { name: /3D view of the hamper with 4 items/ })).toBeVisible();
-    await expect.poll(() => canvasColours(page)).toBeGreaterThan(20);
-    await testInfo.attach("3d-preview", { body: await page.getByTestId("preview-section").screenshot(), contentType: "image/png" });
-    await page.getByTestId("preview-section").screenshot({ path: "test-results/hamper-3d.png" });
+    await expect.poll(() => canvasColours(page), { intervals: [500] }).toBeGreaterThan(20);
+    const shot = await page.getByTestId("preview-section").screenshot({ path: "test-results/hamper-3d.png" });
+    await testInfo.attach("3d-preview", { body: shot, contentType: "image/png" });
     const before = await page.getByTestId("hamper-3d-canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
     const b = (await host.boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
     await page.mouse.move(b.x + b.width / 2 + 160, b.y + b.height / 2 + 20, { steps: 8 });
     await page.mouse.up();
-    await expect.poll(() => page.getByTestId("hamper-3d-canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before);
+    await expect.poll(() => page.getByTestId("hamper-3d-canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL()), { intervals: [500] }).not.toBe(before);
     await page.getByLabel("Close the lid").check();
     await expect(page.getByLabel("Close the lid")).toBeChecked();
+    await page.goto("about:blank"); // Unmount WebGL rAF loop before context teardown under software rendering.
   });
 
   test("HB-4.3 without WebGL the 3D tab falls back to the 2D view", async ({ page }) => {
@@ -374,7 +369,9 @@ test.describe.serial("Step 5 · cart, checkout and server checks", () => {
 
   test("HB-5.1 a built hamper goes to the cart as box plus contents at the summed price", async ({ page }) => {
     await buildSmallNotebookPen(page);
-    await page.getByRole("link", { name: "View cart" }).click();
+    const viewCart = page.getByRole("link", { name: "View cart" });
+    await expect(viewCart).toBeVisible();
+    await Promise.all([page.waitForURL(/\/cart$/), viewCart.click()]);
     const line = page.getByRole("main").getByRole("listitem").filter({ hasText: "E2E Small hamper box" }).first();
     await expect(line).toContainText("E2E Notebook");
     await expect(line).toContainText("E2E Pen");
@@ -463,6 +460,7 @@ test.describe.serial("Step 5 · cart, checkout and server checks", () => {
     expect(
       serious.map((v: AxeViolation) => `${v.id}: ${v.nodes.map((n: AxeNode) => n.target.join(" ")).join(", ")}`),
     ).toEqual([]);
+    await page.goto("about:blank"); // Unmount WebGL rAF loop before context teardown under software rendering.
   });
 });
 
@@ -550,6 +548,7 @@ test.describe.serial("Step 6 · a 3D model for every product, entered by the adm
   });
 
   test("HB-6.4 / 6.5 the 3D and 2D previews draw every item from its own model", async ({ page }) => {
+    test.setTimeout(120_000); // Software WebGL 2D + 3D rendering with .glb and photo models needs extra headroom.
     await openBuilder(page, "Large");
     for (const n of ["Brick", "Mug", "Notebook"]) await page.getByRole("button", { name: `Add E2E ${n}` }).click();
     const flat = page.getByTestId("preview-2d");
@@ -564,5 +563,6 @@ test.describe.serial("Step 6 · a 3D model for every product, entered by the adm
     expect(models).toEqual(["glb", "photos", "photos"]);
     await page.waitForTimeout(1500);
     await page.getByTestId("preview-section").screenshot({ path: "test-results/hamper-6-3d.png" });
+    await page.goto("about:blank"); // Unmount WebGL rAF loop before context teardown under software rendering.
   });
 });
