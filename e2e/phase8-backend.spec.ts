@@ -65,8 +65,14 @@ test.describe("8.2 the customer account is server-backed", () => {
     const p2 = await other.newPage();
     await signIn(p2, email, "/account/addresses");
     await expect(p2.getByText("12 Lake View Road")).toBeVisible();
+    const profileLoaded = p2.waitForResponse(
+      (res) => res.url().includes("/api/account/profile") && res.request().method() === "GET" && res.status() === 200,
+    );
     await p2.goto("/account/profile");
-    await expect(p2.locator("#profile-name")).toHaveValue("Meera Iyer");
+    await profileLoaded;
+    const visibleProfileName = p2.locator("#profile-name:visible");
+    await expect(visibleProfileName).toHaveCount(1);
+    await expect(visibleProfileName).toHaveValue("Meera Iyer");
     await other.close();
   });
 
@@ -82,7 +88,9 @@ test.describe("8.2 the customer account is server-backed", () => {
     });
     const { number } = await res.json();
     await page.goto("/account/quotes");
-    await expect(page.getByText(number)).toBeVisible();
+    const visibleQuoteRef = page.locator("main h3:visible", { hasText: number });
+    await expect(visibleQuoteRef).toHaveCount(1);
+    await expect(visibleQuoteRef).toBeVisible();
     await ctx.close();
 
     const admin = await asUser(browser, "admin@hspmart.test");
